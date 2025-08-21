@@ -27,55 +27,36 @@ interface InspectionReportProps {
 
 const getBadgeVariant = (assessment?: string) => {
   if (!assessment) return 'outline';
-  switch (assessment) {
-    case 'Отличное':
-    case 'Excellent':
-    case 'Ausgezeichnet':
-    case 'Хорошее':
-    case 'Good':
-    case 'Gut':
-      return 'default';
-    case 'Требует ремонта':
-    case 'Needs Repair':
-    case 'Reparaturbedürftig':
-      return 'secondary';
-    case 'Не рекомендовано':
-    case 'Not Recommended':
-    case 'Nicht empfohlen':
-      return 'destructive';
-    default:
-      return 'outline';
-  }
+  const lowerCaseAssessment = assessment.toLowerCase();
+
+  const good = ['отличное', 'excellent', 'ausgezeichnet', 'хорошее', 'good', 'gut'];
+  const needsRepair = ['требует ремонта', 'needs repair', 'reparaturbedürftig'];
+  const notRecommended = ['не рекомендовано', 'not recommended', 'nicht empfohlen'];
+
+  if (good.some(term => lowerCaseAssessment.includes(term))) return 'default';
+  if (needsRepair.some(term => lowerCaseAssessment.includes(term))) return 'secondary';
+  if (notRecommended.some(term => lowerCaseAssessment.includes(term))) return 'destructive';
+  
+  return 'outline';
 };
 
-const getConditionIcon = (condition: string | undefined, t: (key: string) => string) => {
+const getConditionIcon = (condition: string | undefined) => {
     if (!condition) return null;
+    const lowerCaseCondition = condition.toLowerCase();
 
-    const conditionsMap: { [key: string]: JSX.Element } = {
-        [t('condition_excellent')]: <CheckCircle className="h-5 w-5 text-green-600" />,
-        [t('condition_good')]: <CheckCircle className="h-5 w-5 text-green-600" />,
-        [t('condition_needs_attention')]: <AlertTriangle className="h-5 w-5 text-yellow-500" />,
-        [t('condition_needs_replacement')]: <XCircle className="h-5 w-5 text-red-600" />,
-        [t('condition_engine_noise')]: <XCircle className="h-5 w-5 text-red-600" />,
-    };
+    const good = ['отличное', 'excellent', 'ausgezeichnet', 'хорошее', 'good', 'gut'];
+    const attention = ['требуется внимание', 'needs attention', 'benötigt aufmerksamkeit'];
+    const bad = ['требуется замена', 'needs replacement', 'muss ersetzt werden', 'слышен шум от двигателя', 'engine noise', 'motorgeräusch'];
 
-    if (conditionsMap[condition]) {
-        return conditionsMap[condition];
+    if (good.some(term => lowerCaseCondition.includes(term))) {
+        return <CheckCircle className="h-5 w-5 text-green-600" />;
     }
-    
-    const enToKey: { [key: string]: string } = {
-        'Excellent': 'condition_excellent',
-        'Good': 'condition_good',
-        'Needs Attention': 'condition_needs_attention',
-        'Needs Replacement': 'condition_needs_replacement',
-        'Engine Noise': 'condition_engine_noise',
-    };
-
-    const key = enToKey[condition];
-    if(key && conditionsMap[t(key)]) {
-        return conditionsMap[t(key)];
+    if (attention.some(term => lowerCaseCondition.includes(term))) {
+        return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
     }
-
+    if (bad.some(term => lowerCaseCondition.includes(term))) {
+        return <XCircle className="h-5 w-5 text-red-600" />;
+    }
     return null;
 };
 
@@ -187,7 +168,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             <div className="flex justify-between items-center">
               <span>{t('body_condition_label')}:</span> 
               <span className="flex items-center gap-2 font-medium">
-                {getConditionIcon(inspection.bodyCondition, t)} {inspection.bodyCondition || '-'}
+                {getConditionIcon(inspection.bodyCondition)} {inspection.bodyCondition || '-'}
               </span>
             </div>
             {paintMeasurements.length > 0 && (
@@ -225,10 +206,10 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 <CardTitle className="flex items-center gap-2"><Wrench className="h-5 w-5 text-primary" />{t('components_condition_title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span>{t('interior_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition, t)} {inspection.interiorCondition || '-'}</span></div>
-                <div className="flex justify-between items-center"><span>{t('tires_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition, t)} {inspection.tireCondition || '-'}</span></div>
-                <div className="flex justify-between items-center"><span>{t('brakes_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition, t)} {inspection.brakeCondition || '-'}</span></div>
-                <div className="flex justify-between items-center"><span>{t('main_components_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.mainComponentsCondition, t)} {inspection.mainComponentsCondition || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('interior_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition)} {inspection.interiorCondition || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('tires_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition)} {inspection.tireCondition || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('brakes_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition)} {inspection.brakeCondition || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('main_components_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.mainComponentsCondition)} {inspection.mainComponentsCondition || '-'}</span></div>
             </CardContent>
         </Card>
         <Card className="print:border-none print:shadow-none">
