@@ -1,7 +1,7 @@
 'use client';
 
 import type { Inspection } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,11 +24,19 @@ interface InspectionReportProps {
 const getBadgeVariant = (assessment: string) => {
   switch (assessment) {
     case 'Отличное':
+    case 'Excellent':
+    case 'Ausgezeichnet':
     case 'Хорошее':
+    case 'Good':
+    case 'Gut':
       return 'default';
     case 'Требует ремонта':
+    case 'Needs Repair':
+    case 'Reparaturbedürftig':
       return 'secondary';
     case 'Не рекомендовано':
+    case 'Not Recommended':
+    case 'Nicht empfohlen':
       return 'destructive';
     default:
       return 'outline';
@@ -39,11 +47,18 @@ const getConditionIcon = (condition: string) => {
     switch (condition) {
         case 'Отличное':
         case 'Хорошее':
+        case 'Excellent':
+        case 'Good':
+        case 'Ausgezeichnet':
+        case 'Gut':
             return <CheckCircle className="h-5 w-5 text-green-600" />;
         case 'Требуется внимание':
+        case 'Needs Attention':
             return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
         case 'Требуется замена':
+        case 'Needs Replacement':
         case 'Слышен шум от двигателя':
+        case 'Engine Noise':
             return <XCircle className="h-5 w-5 text-red-600" />;
         default:
             return null;
@@ -64,23 +79,24 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       url: window.location.href,
     };
     try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else {
-        // Fallback for browsers that do not support the Web Share API
-        await navigator.clipboard.writeText(shareData.url);
-        toast({
-          title: "Ссылка скопирована!",
-          description: "Ссылка на отчет скопирована в буфер обмена.",
-        });
-      }
+        if (navigator.share) {
+            await navigator.share(shareData);
+        } else {
+            await navigator.clipboard.writeText(shareData.url);
+            toast({
+                title: "Ссылка скопирована!",
+                description: "Ссылка на отчет скопирована в буфер обмена.",
+            });
+        }
     } catch (err) {
       console.error("Ошибка при попытке поделиться:", err);
-      toast({
-        variant: "destructive",
-        title: "Ошибка",
-        description: "Не удалось поделиться отчетом.",
-      });
+      if ((err as Error).name !== 'AbortError') {
+        toast({
+            variant: "destructive",
+            title: "Ошибка",
+            description: "Не удалось поделиться отчетом.",
+        });
+      }
     }
   };
 

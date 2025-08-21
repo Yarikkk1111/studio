@@ -43,7 +43,7 @@ const generateReportPrompt = ai.definePrompt({
     name: 'generateReportPrompt',
     input: { schema: ReportInputSchema },
     output: { schema: ReportOutputSchema },
-    prompt: `You are an expert car inspector, skilled at creating detailed and easy-to-understand car inspection reports for clients.
+    prompt: `You are an expert car inspector, skilled at creating detailed and easy-to-understand car inspection reports for clients. Your tone should be official and professional.
 
   Based on the following information, generate a concise summary, provide an overall assessment, and give actionable recommendations for the client.
 
