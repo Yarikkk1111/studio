@@ -8,16 +8,17 @@ import { useEffect, useState } from "react";
 import type { Inspection } from "@/lib/types";
 
 export default function InspectionPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const foundInspection = getInspectionById(params.id);
+    const foundInspection = getInspectionById(id);
     if (foundInspection) {
       setInspection(foundInspection);
     }
     setLoading(false);
-  }, [params.id]);
+  }, [id]);
 
 
   if (loading) {
@@ -32,5 +33,3 @@ export default function InspectionPage({ params }: { params: { id: string } }) {
     <InspectionReport inspection={inspection} />
   );
 }
-
-    
