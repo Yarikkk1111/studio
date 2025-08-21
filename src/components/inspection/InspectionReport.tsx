@@ -25,7 +25,8 @@ interface InspectionReportProps {
   inspection: Inspection;
 }
 
-const getBadgeVariant = (assessment: string) => {
+const getBadgeVariant = (assessment?: string) => {
+  if (!assessment) return 'outline';
   switch (assessment) {
     case 'Отличное':
     case 'Excellent':
@@ -47,7 +48,9 @@ const getBadgeVariant = (assessment: string) => {
   }
 };
 
-const getConditionIcon = (condition: string, t: (key: string) => string) => {
+const getConditionIcon = (condition: string | undefined, t: (key: string) => string) => {
+    if (!condition) return null;
+
     const conditionsMap: { [key: string]: JSX.Element } = {
         [t('condition_excellent')]: <CheckCircle className="h-5 w-5 text-green-600" />,
         [t('condition_good')]: <CheckCircle className="h-5 w-5 text-green-600" />,
@@ -60,7 +63,6 @@ const getConditionIcon = (condition: string, t: (key: string) => string) => {
         return conditionsMap[condition];
     }
     
-    // Fallback for different languages if condition is not translated yet in the form data
     const enToKey: { [key: string]: string } = {
         'Excellent': 'condition_excellent',
         'Good': 'condition_good',
@@ -70,8 +72,8 @@ const getConditionIcon = (condition: string, t: (key: string) => string) => {
     };
 
     const key = enToKey[condition];
-    if(key) {
-        return conditionsMap[t(key)] || null;
+    if(key && conditionsMap[t(key)]) {
+        return conditionsMap[t(key)];
     }
 
     return null;
@@ -100,9 +102,12 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const locale = language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'ru-RU';
   
   if (!inspection) {
-    return null;
+    return null; // Return null if there's no inspection data
   }
 
+  // Safe access to properties with defaults
+  const report = inspection.report || {};
+  const photos = inspection.photos || [];
   const paintMeasurements = Array.isArray(inspection.paintMeasurements) 
     ? inspection.paintMeasurements 
     : [];
@@ -114,7 +119,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const handleShare = async () => {
     const shareData = {
       title: t('share_title', { make: inspection.make, model: inspection.model }),
-      text: t('share_text', { make: inspection.make, model: inspection.model, year: inspection.year, vin: inspection.vin, assessment: inspection.report?.overallAssessment || '' }),
+      text: t('share_text', { make: inspection.make, model: inspection.model, year: inspection.year, vin: inspection.vin, assessment: report.overallAssessment || '' }),
       url: window.location.href,
     };
     try {
@@ -143,8 +148,8 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     <div className="max-w-4xl mx-auto bg-card p-4 sm:p-6 lg:p-8 rounded-lg shadow-lg print:shadow-none print:bg-white" id="report-content">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold font-headline">{inspection.make} {inspection.model}</h1>
-          <p className="text-muted-foreground">{t('year_suffix', { year: inspection.year })}</p>
+          <h1 className="text-3xl font-bold font-headline">{inspection.make || ''} {inspection.model || ''}</h1>
+          <p className="text-muted-foreground">{t('year_suffix', { year: inspection.year || 'N/A' })}</p>
         </div>
         <div className="flex items-center gap-2 no-print">
           <Button variant="outline" onClick={handleShare}><Share2 className="mr-2 h-4 w-4" />{t('share_button')}</Button>
@@ -246,29 +251,29 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                     <h3 className="font-semibold mb-2">{t('detailed_issues_label')}:</h3>
                     <p className="text-sm text-muted-foreground break-words">{inspection.identifiedIssues || '-'}</p>
                 </div>
-                {inspection.report && <>
+                {report && <>
                   <Separator />
                   <div>
                       <h3 className="font-semibold mb-2">{t('summary_label')}:</h3>
-                      <p className="text-sm text-muted-foreground break-words">{inspection.report.summary}</p>
+                      <p className="text-sm text-muted-foreground break-words">{report.summary || '-'}</p>
                   </div>
                   <Separator />
                   <div>
                       <h3 className="font-semibold mb-2 flex items-center gap-2"><Lightbulb className="h-4 w-4" />{t('recommendations_label')}:</h3>
-                      <p className="text-sm text-muted-foreground break-words">{inspection.report.recommendations}</p>
+                      <p className="text-sm text-muted-foreground break-words">{report.recommendations || '-'}</p>
                   </div>
                   <Separator />
                   <div className="flex justify-between items-center pt-4">
                       <h3 className="font-semibold text-lg">{t('overall_assessment_label')}:</h3>
-                      <Badge variant={getBadgeVariant(inspection.report.overallAssessment)} className="text-base px-4 py-1.5">
-                        {inspection.report.overallAssessment}
+                      <Badge variant={getBadgeVariant(report.overallAssessment)} className="text-base px-4 py-1.5">
+                        {report.overallAssessment || '-'}
                       </Badge>
                   </div>
                 </>}
             </CardContent>
         </Card>
 
-      {inspection.photos && inspection.photos.length > 0 && (
+      {photos.length > 0 && (
         <Card className="print:border-none print:shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-primary" />{t('photos_label')}</CardTitle>
@@ -276,7 +281,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
           <CardContent>
              <Carousel className="w-full max-w-full no-print">
                 <CarouselContent>
-                    {inspection.photos.map((photo) => (
+                    {photos.map((photo) => (
                     <CarouselItem key={photo.id} className="md:basis-1/2 lg:basis-1/3">
                         <div className="p-1">
                         <Card>
@@ -305,7 +310,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 <CarouselNext />
             </Carousel>
              <div className="print-only grid grid-cols-2 gap-4">
-                {inspection.photos.map((photo) => (
+                {photos.map((photo) => (
                     <div key={photo.id} className="p-1 border rounded-lg">
                         <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover" />
                         <p className="mt-2 text-sm">{photo.comment}</p>
