@@ -1,8 +1,8 @@
+
 import Link from 'next/link';
 import { PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InspectionHistory } from '@/components/inspection/InspectionHistory';
-import { inspections } from '@/lib/data';
 
 export default function Home() {
   return (
@@ -16,7 +16,9 @@ export default function Home() {
           </Link>
         </Button>
       </div>
-      <InspectionHistory inspections={inspections} />
+      <InspectionHistory />
     </div>
   );
 }
+
+    

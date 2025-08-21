@@ -1,11 +1,12 @@
+
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import type { Inspection } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Car, Calendar, Gauge, Wrench, Trash2, Clock } from 'lucide-react';
+import { Car, Calendar, Gauge, Trash2, Clock, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -19,36 +20,52 @@ import {
 } from "@/components/ui/alert-dialog"
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import { ru } from 'date-fns/locale';
-
-interface InspectionHistoryProps {
-  inspections: Inspection[];
-}
+import { getInspections, deleteInspection } from '@/lib/storage';
 
 const getBadgeVariant = (assessment: string) => {
   switch (assessment) {
     case 'Отличное':
+    case 'Excellent':
+    case 'Ausgezeichnet':
     case 'Хорошее':
+    case 'Good':
+    case 'Gut':
       return 'default';
     case 'Требует ремонта':
+    case 'Needs Repair':
+    case 'Reparaturbedürftig':
       return 'secondary';
     case 'Не рекомендовано':
+    case 'Not Recommended':
+    case 'Nicht empfohlen':
       return 'destructive';
     default:
       return 'outline';
   }
 };
 
-export function InspectionHistory({ inspections: initialInspections }: InspectionHistoryProps) {
-  const [inspections, setInspections] = useState(initialInspections);
+export function InspectionHistory() {
+  const [inspections, setInspections] = useState<Inspection[]>([]);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [inspectionToDelete, setInspectionToDelete] = useState<string | null>(null);
+
+  useEffect(() => {
+    setInspections(getInspections());
+  }, []);
+
 
   const activeInspections = useMemo(() => {
     const now = new Date();
     return inspections.filter(inspection => {
-      if (!inspection.deletionDate) return true; // Keep manual deletion reports
-      return now < parseISO(inspection.deletionDate); // Keep non-expired reports
-    });
+      if (!inspection.deletionDate) return true; 
+      try {
+        const deletionDate = parseISO(inspection.deletionDate);
+        return now < deletionDate;
+      } catch (error) {
+        console.error("Invalid deletion date for inspection:", inspection.id);
+        return true; 
+      }
+    }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [inspections]);
 
   const handleDeleteClick = (e: React.MouseEvent, id: string) => {
@@ -60,8 +77,8 @@ export function InspectionHistory({ inspections: initialInspections }: Inspectio
   
   const confirmDelete = () => {
     if (inspectionToDelete) {
-        setInspections(inspections.filter(i => i.id !== inspectionToDelete));
-        // In a real app, you would also call an API to delete from the backend.
+        deleteInspection(inspectionToDelete);
+        setInspections(getInspections()); // Re-fetch inspections after deletion
     }
     setIsAlertOpen(false);
     setInspectionToDelete(null);
@@ -113,7 +130,7 @@ export function InspectionHistory({ inspections: initialInspections }: Inspectio
                        </div>
                     )}
                   </div>
-                  <div className="flex items-start gap-2 text-sm pt-2 border-t">
+                   <div className="flex items-start gap-2 text-sm pt-2 border-t">
                     <Wrench className="h-4 w-4 mt-1 shrink-0 text-primary" />
                     <p className="line-clamp-2 text-foreground/80">{inspection.report.summary}</p>
                   </div>
@@ -149,3 +166,5 @@ export function InspectionHistory({ inspections: initialInspections }: Inspectio
     </>
   );
 }
+
+    

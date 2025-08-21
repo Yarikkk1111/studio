@@ -7,6 +7,7 @@ import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { add } from 'date-fns';
+import { v4 as uuidv4 } from 'uuid';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,10 +29,13 @@ import { useToast } from '@/hooks/use-toast';
 import { PhotoUploader } from './PhotoUploader';
 import { generateReport } from '@/ai/flows/report-generator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import type { Inspection, Photo } from '@/lib/types';
+import { saveInspection } from '@/lib/storage';
 
 const photoSchema = z.object({
-  file: z.any(),
-  comment: z.string(),
+  file: z.any().optional(),
+  comment: z.string().optional(),
+  url: z.string().optional(),
 });
 
 const paintMeasurementSchema = z.object({
@@ -151,7 +155,7 @@ export function InspectionForm() {
         paintworkThickness,
       });
 
-      const allPhotos = [
+      const allPhotosRaw = [
         ...(values.photos?.general || []),
         ...(values.photos?.body || []),
         ...(values.photos?.interior || []),
@@ -162,6 +166,14 @@ export function InspectionForm() {
         ...(values.photos?.documents || []),
       ];
 
+      const processedPhotos: Photo[] = allPhotosRaw
+        .filter(p => p.file)
+        .map((p, index) => ({
+          id: `photo-${uuidv4()}`,
+          url: URL.createObjectURL(p.file), // In a real app, you'd upload this and get a URL
+          comment: p.comment || '',
+        }));
+      
       let deletionDate: string | null = null;
       const now = new Date();
       switch (values.deletionPeriod) {
@@ -179,15 +191,27 @@ export function InspectionForm() {
           deletionDate = null;
           break;
       }
-      
-      console.log("Form submitted. Report Generated.", { ...values, report, allPhotos, deletionDate });
 
+      const newInspection: Inspection = {
+        id: uuidv4(),
+        date: new Date().toISOString(),
+        ...values,
+        year: values.year,
+        paintMeasurements: values.paintMeasurements,
+        photos: processedPhotos,
+        report: report,
+        deletionDate,
+      };
+
+      saveInspection(newInspection);
+      
       toast({
         title: "Отчет успешно создан!",
         description: "Вы будете перенаправлены на главную страницу.",
       });
       
       router.push('/');
+      router.refresh();
 
     } catch (error) {
       console.error(error);
@@ -415,3 +439,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    
