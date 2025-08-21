@@ -33,5 +33,6 @@ export interface Inspection {
     overallAssessment: string;
     recommendations: string;
   };
-  deletionDate?: string | null; 
+  deletionDate?: string | null;
+  language: string; 
 }
