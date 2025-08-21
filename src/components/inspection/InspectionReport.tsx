@@ -25,7 +25,7 @@ interface InspectionReportProps {
   inspection: Inspection;
 }
 
-const getBadgeVariant = (assessment?: string) => {
+const getBadgeVariant = (assessment?: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
   if (!assessment) return 'outline';
   const lowerCaseAssessment = assessment.toLowerCase();
 
@@ -40,7 +40,7 @@ const getBadgeVariant = (assessment?: string) => {
   return 'outline';
 };
 
-const getConditionIcon = (condition: string | undefined) => {
+const getConditionIcon = (condition?: string) => {
     if (!condition) return null;
     const lowerCaseCondition = condition.toLowerCase();
 
@@ -61,7 +61,7 @@ const getConditionIcon = (condition: string | undefined) => {
 };
 
 
-const getPaintThicknessIndicator = (valueStr: string) => {
+const getPaintThicknessIndicator = (valueStr?: string) => {
     if (!valueStr) return null;
     const value = parseInt(valueStr, 10);
     if (isNaN(value) || value < 0) return null;
@@ -83,10 +83,9 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const locale = language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'ru-RU';
   
   if (!inspection) {
-    return null; // Return null if there's no inspection data
+    return null;
   }
 
-  // Safe access to properties with defaults
   const report = inspection.report || {};
   const photos = inspection.photos || [];
   const paintMeasurements = Array.isArray(inspection.paintMeasurements) 
@@ -279,7 +278,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                              <div className="p-4 text-sm min-h-[64px]">
                                 <p className="flex items-start gap-2 text-muted-foreground">
                                     <MessageSquare className="h-4 w-4 mt-1 shrink-0" />
-                                    <span className="break-words">{photo.comment}</span>
+                                    <span className="break-words">{photo.comment || ''}</span>
                                 </p>
                              </div>
                         </Card>
@@ -294,7 +293,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 {photos.map((photo) => (
                     <div key={photo.id} className="p-1 border rounded-lg">
                         <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover" />
-                        <p className="mt-2 text-sm">{photo.comment}</p>
+                        <p className="mt-2 text-sm">{photo.comment || ''}</p>
                     </div>
                 ))}
             </div>
