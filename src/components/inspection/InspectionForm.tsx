@@ -379,7 +379,7 @@ export function InspectionForm() {
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Выберите как долго хранить отчет..." />
-                      </Trigger>
+                      </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {deletionOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
