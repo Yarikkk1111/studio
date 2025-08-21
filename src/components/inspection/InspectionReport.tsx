@@ -22,9 +22,8 @@ interface InspectionReportProps {
 const getBadgeVariant = (assessment: string) => {
   switch (assessment) {
     case 'Отличное':
-      return 'default';
     case 'Хорошее':
-      return 'default'
+      return 'default';
     case 'Требует ремонта':
       return 'secondary';
     case 'Не рекомендовано':

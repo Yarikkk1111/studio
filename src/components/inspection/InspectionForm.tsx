@@ -22,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, Send, Trash2 } from 'lucide-react';
+import { Loader2, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { VinScanner } from './VinScanner';
 import { PhotoUploader } from './PhotoUploader';
@@ -98,6 +98,10 @@ export function InspectionForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
+      const report = await generateReport({
+        ...values,
+      });
+
        // In a real app, you would handle file uploads to a storage service
       // and then save the URLs. For this demo, we'll just log the file info.
       const allPhotos = [
@@ -110,15 +114,6 @@ export function InspectionForm() {
         ...(values.photos?.suspension || []),
         ...(values.photos?.documents || []),
       ];
-
-      // This is where you would call the AI report generation.
-      // We are omitting it for now to avoid dealing with file to data URI conversion
-      // in the browser, which can be complex.
-      // await generateReport({
-      //   ...values,
-      //   year: Number(values.year),
-      //   mileage: Number(values.mileage),
-      // });
 
       let deletionDate: string | null = null;
       const now = new Date();
@@ -138,14 +133,17 @@ export function InspectionForm() {
           break;
       }
       
-      console.log("Form submitted. Photos would be uploaded and report generated.", { ...values, allPhotos, deletionDate });
+      console.log("Form submitted. Report Generated.", { ...values, report, allPhotos, deletionDate });
 
 
       toast({
         title: "Отчет успешно создан!",
         description: "Вы будете перенаправлены на главную страницу.",
       });
-
+      
+      // In a real app, you would save the new inspection to your database
+      // and the history page would fetch the updated list.
+      // For now, we just redirect. The new report won't appear in the list.
       router.push('/');
 
     } catch (error) {

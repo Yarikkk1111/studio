@@ -62,7 +62,7 @@ const generateReportPrompt = ai.definePrompt({
   Provide a brief list of the most significant problems found during the inspection.
 
   Overall Assessment:
-  Give an overall condition assessment (e.g., Good, Needs Repair, Not Recommended) based on the information provided.
+  Give an overall condition assessment (e.g., Хорошее, Требует ремонта, Не рекомендовано) based on the information provided.
 `,
   })
 
