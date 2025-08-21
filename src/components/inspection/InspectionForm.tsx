@@ -231,10 +231,7 @@ export function InspectionForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-4xl mx-auto">
         <Card>
           <CardHeader>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <CardTitle>Основная информация об автомобиле</CardTitle>
-              <VinScanner />
-            </div>
+            <CardTitle>Основная информация об автомобиле</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormField name="make" control={form.control} render={({ field }) => (
@@ -247,7 +244,18 @@ export function InspectionForm() {
               <FormItem><FormLabel>Год</FormLabel><FormControl><Input type="number" placeholder="e.g. 2018" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField name="vin" control={form.control} render={({ field }) => (
-              <FormItem className="md:col-span-2"><FormLabel>VIN</FormLabel><FormControl><Input placeholder="17-значный VIN" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem className="md:col-span-2">
+                <FormLabel>VIN</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Input placeholder="17-значный VIN" {...field} className="pr-10" />
+                  </FormControl>
+                  <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+                    <VinScanner />
+                  </div>
+                </div>
+                <FormMessage />
+              </FormItem>
             )} />
             <FormField name="mileage" control={form.control} render={({ field }) => (
               <FormItem><FormLabel>Пробег (км)</FormLabel><FormControl><Input type="number" placeholder="e.g. 85000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
@@ -418,3 +426,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    

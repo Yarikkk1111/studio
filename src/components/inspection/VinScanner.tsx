@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Loader2, ScanLine, Camera } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function VinScanner() {
   const [isOpen, setIsOpen] = useState(false);
@@ -62,10 +63,18 @@ export function VinScanner() {
 
   return (
     <>
-      <Button type="button" variant="outline" onClick={() => setIsOpen(true)}>
-        <ScanLine className="mr-2 h-4 w-4" />
-        Сканировать VIN
-      </Button>
+      <TooltipProvider>
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <button type="button" onClick={() => setIsOpen(true)} className="focus:outline-none">
+                    <ScanLine className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors" />
+                </button>
+            </TooltipTrigger>
+            <TooltipContent>
+                <p>Сканировать VIN</p>
+            </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
@@ -85,7 +94,7 @@ export function VinScanner() {
                 <div className="relative">
                   <label htmlFor="vin-photo-input" className="w-full h-32 text-lg flex items-center justify-center bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-md cursor-pointer">
                     <Camera className="mr-2 h-6 w-6" />
-                    Сделать фото
+                    Загрузить фото
                   </label>
                   <Input
                     id="vin-photo-input"
