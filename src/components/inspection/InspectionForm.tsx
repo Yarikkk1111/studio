@@ -77,9 +77,9 @@ export function InspectionForm() {
     defaultValues: {
       make: '',
       model: '',
-      year: undefined,
+      year: '' as any,
       vin: '',
-      mileage: undefined,
+      mileage: '' as any,
       identifiedIssues: '',
       deletionPeriod: '2w',
       photos: {
