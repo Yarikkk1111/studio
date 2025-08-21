@@ -6,7 +6,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { LanguageProvider } from '@/hooks/use-language';
 
 export const metadata: Metadata = {
-  title: 'CarCheck Simplified',
+  title: 'CarPlusAudit',
   description: 'Приложение для проверки подержанных автомобилей',
 };
 
