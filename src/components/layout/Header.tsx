@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { Car } from 'lucide-react';
-import { ThemeSwitcher } from './ThemeSwitcher';
+import { Car, Settings } from 'lucide-react';
 
 export function Header() {
   return (
@@ -10,7 +9,10 @@ export function Header() {
           <Car className="h-7 w-7" />
           <span className="font-headline">CarCheck Simplified</span>
         </Link>
-        <ThemeSwitcher />
+        <Link href="/settings">
+          <Settings className="h-6 w-6 text-muted-foreground hover:text-foreground transition-colors" />
+          <span className="sr-only">Settings</span>
+        </Link>
       </div>
     </header>
   );

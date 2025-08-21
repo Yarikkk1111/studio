@@ -19,8 +19,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { formatDistanceToNow, parseISO } from 'date-fns';
-import { ru } from 'date-fns/locale';
+import { ru, enUS, de } from 'date-fns/locale';
 import { getInspections, deleteInspection } from '@/lib/storage';
+import { useLanguage } from '@/hooks/use-language';
+
+const locales: { [key: string]: Locale } = { ru, en: enUS, de };
 
 const getBadgeVariant = (assessment: string) => {
   switch (assessment) {
@@ -45,6 +48,7 @@ const getBadgeVariant = (assessment: string) => {
 };
 
 export function InspectionHistory() {
+  const { t, language } = useLanguage();
   const [inspections, setInspections] = useState<Inspection[]>([]);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [inspectionToDelete, setInspectionToDelete] = useState<string | null>(null);
@@ -52,7 +56,6 @@ export function InspectionHistory() {
   useEffect(() => {
     setInspections(getInspections());
   }, []);
-
 
   const activeInspections = useMemo(() => {
     const now = new Date();
@@ -87,8 +90,8 @@ export function InspectionHistory() {
   if (activeInspections.length === 0) {
     return (
         <div className="text-center py-16 border-2 border-dashed rounded-lg">
-            <h2 className="text-xl font-semibold">Отчетов пока нет</h2>
-            <p className="text-muted-foreground mt-2">Создайте свой первый отчет об осмотре автомобиля.</p>
+            <h2 className="text-xl font-semibold">{t('no_reports_title')}</h2>
+            <p className="text-muted-foreground mt-2">{t('no_reports_desc')}</p>
         </div>
     )
   }
@@ -117,16 +120,16 @@ export function InspectionHistory() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Gauge className="h-4 w-4" />
-                      <span>{inspection.mileage.toLocaleString('ru-RU')} км</span>
+                      <span>{inspection.mileage.toLocaleString(language === 'en' ? 'en-US' : 'ru-RU')} km</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4" />
-                      <span>{new Date(inspection.date).toLocaleDateString('ru-RU')}</span>
+                      <span>{new Date(inspection.date).toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU')}</span>
                     </div>
                     {inspection.deletionDate && (
                        <div className="flex items-center gap-2 text-xs text-amber-600">
                           <Clock className="h-4 w-4" />
-                          <span>Удаление через {formatDistanceToNow(parseISO(inspection.deletionDate), { locale: ru })}</span>
+                          <span>{t('delete_in')} {formatDistanceToNow(parseISO(inspection.deletionDate), { locale: locales[language] })}</span>
                        </div>
                     )}
                   </div>
@@ -144,7 +147,7 @@ export function InspectionHistory() {
                 onClick={(e) => handleDeleteClick(e, inspection.id)}
             >
                 <Trash2 className="h-4 w-4" />
-                <span className="sr-only">Удалить отчет</span>
+                <span className="sr-only">{t('delete_button')}</span>
             </Button>
           </div>
         ))}
@@ -152,19 +155,17 @@ export function InspectionHistory() {
        <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Вы уверены?</AlertDialogTitle>
+            <AlertDialogTitle>{t('confirm_delete_title')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Это действие необратимо. Отчет будет удален навсегда.
+              {t('confirm_delete_desc')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setInspectionToDelete(null)}>Отмена</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>Удалить</AlertDialogAction>
+            <AlertDialogCancel onClick={() => setInspectionToDelete(null)}>{t('cancel_button')}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>{t('delete_button')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </>
   );
 }
-
-    

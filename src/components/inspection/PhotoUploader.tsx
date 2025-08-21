@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Upload, X, MessageSquare } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
+import { useLanguage } from '@/hooks/use-language';
 
 interface PhotoWithPreview extends File {
   preview: string;
@@ -19,6 +20,7 @@ interface PhotoUploaderProps {
 
 export function PhotoUploader({ form, category }: PhotoUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { t } = useLanguage();
 
   // We derive the photos from the form state to keep it as the single source of truth.
   const formPhotos = form.watch(`photos.${category}`) || [];
@@ -113,7 +115,7 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
                      <MessageSquare className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                      <Input
                         type="text"
-                        placeholder="Комментарий..."
+                        placeholder={t('photo_comment_placeholder')}
                         className="pl-8 text-sm"
                         defaultValue={formPhotos[index]?.comment || ''}
                         onChange={(e) => handleCommentChange(index, e.target.value)}

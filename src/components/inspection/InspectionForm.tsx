@@ -31,6 +31,7 @@ import { generateReport } from '@/ai/flows/report-generator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Inspection, Photo } from '@/lib/types';
 import { saveInspection } from '@/lib/storage';
+import { useLanguage } from '@/hooks/use-language';
 
 const photoSchema = z.object({
   file: z.any().optional(),
@@ -108,6 +109,7 @@ export function InspectionForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -122,7 +124,7 @@ export function InspectionForm() {
       documents: '',
       identifiedIssues: '',
       deletionPeriod: '2w',
-      language: 'de',
+      language: 'ru',
       photos: {
         general: [],
         body: [],
@@ -206,8 +208,8 @@ export function InspectionForm() {
       saveInspection(newInspection);
       
       toast({
-        title: "Отчет успешно создан!",
-        description: "Вы будете перенаправлены на главную страницу.",
+        title: t('report_created_toast_title'),
+        description: t('report_created_toast_desc'),
       });
       
       router.push('/');
@@ -217,8 +219,8 @@ export function InspectionForm() {
       console.error(error);
       toast({
         variant: "destructive",
-        title: "Ошибка при создании отчета",
-        description: "Что-то пошло не так. Попробуйте еще раз.",
+        title: t('report_error_toast_title'),
+        description: t('report_error_toast_desc'),
       });
     } finally {
       setIsSubmitting(false);
@@ -226,22 +228,22 @@ export function InspectionForm() {
   }
 
   const conditionLabels: { [key: string]: string } = {
-    bodyCondition: 'Кузов',
-    interiorCondition: 'Салон',
-    tireCondition: 'Шины',
-    brakeCondition: 'Тормоза',
-    mainComponentsCondition: 'Основные узлы',
+    bodyCondition: t('body_label'),
+    interiorCondition: t('interior_label'),
+    tireCondition: t('tires_label'),
+    brakeCondition: t('brakes_label'),
+    mainComponentsCondition: t('main_components_label'),
   };
   
   const photoCategories = [
     { value: 'general', label: 'Общее' },
-    { value: 'body', label: 'Кузов' },
-    { value: 'interior', label: 'Салон' },
-    { value: 'tires', label: 'Шины' },
+    { value: 'body', label: t('body_label') },
+    { value: 'interior', label: t('interior_label') },
+    { value: 'tires', label: t('tires_label') },
     { value: 'engine', label: 'Двигатель' },
-    { value: 'brakes', label: 'Тормоза' },
+    { value: 'brakes', label: t('brakes_label') },
     { value: 'suspension', label: 'Подвеска' },
-    { value: 'documents', label: 'Документы' },
+    { value: 'documents', label: t('documents_label') },
   ];
 
   return (
@@ -249,21 +251,21 @@ export function InspectionForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-4xl mx-auto">
         <Card>
           <CardHeader>
-            <CardTitle>Основная информация об автомобиле</CardTitle>
+            <CardTitle>{t('main_info_title')}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormField name="make" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>Марка</FormLabel><FormControl><Input placeholder="e.g. Volkswagen" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>{t('make_label')}</FormLabel><FormControl><Input placeholder="e.g. Volkswagen" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField name="model" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>Модель</FormLabel><FormControl><Input placeholder="e.g. Golf" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>{t('model_label')}</FormLabel><FormControl><Input placeholder="e.g. Golf" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField name="year" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>Год</FormLabel><FormControl><Input type="number" placeholder="e.g. 2018" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>{t('year_label')}</FormLabel><FormControl><Input type="number" placeholder="e.g. 2018" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField name="vin" control={form.control} render={({ field }) => (
               <FormItem className="md:col-span-2">
-                <FormLabel>VIN</FormLabel>
+                <FormLabel>{t('vin_label')}</FormLabel>
                 <FormControl>
                   <Input placeholder="17-значный VIN" {...field} />
                 </FormControl>
@@ -271,13 +273,13 @@ export function InspectionForm() {
               </FormItem>
             )} />
             <FormField name="mileage" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>Пробег (км)</FormLabel><FormControl><Input type="number" placeholder="e.g. 85000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>{t('mileage_label')}</FormLabel><FormControl><Input type="number" placeholder="e.g. 85000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
             )} />
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Оценка состояния</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t('condition_assessment_title')}</CardTitle></CardHeader>
           <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {Object.keys(conditionLabels).map(key => (
@@ -293,21 +295,21 @@ export function InspectionForm() {
                       )} />
                   ))}
                   <FormField name="glassAndLighting" control={form.control} render={({ field }) => (
-                      <FormItem><FormLabel>Стекла и освещение</FormLabel><FormControl><Input placeholder="Напр: Все стекла оригинальные, фары без трещин" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>{t('glass_and_lighting_label')}</FormLabel><FormControl><Input placeholder="Напр: Все стекла оригинальные, фары без трещин" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField name="documents" control={form.control} render={({ field }) => (
-                      <FormItem><FormLabel>Документы</FormLabel><FormControl><Input placeholder="Напр: СТС и ПТС в порядке, 2 владельца" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>{t('documents_label')}</FormLabel><FormControl><Input placeholder="Напр: СТС и ПТС в порядке, 2 владельца" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
               </div>
               
               <div>
-                <FormLabel className="text-base font-medium mb-4 block">Измерение толщины ЛКП (Lackschichtmessung)</FormLabel>
+                <FormLabel className="text-base font-medium mb-4 block">{t('paint_thickness_title')}</FormLabel>
                  <Card>
                    <Table>
                       <TableHeader>
                           <TableRow>
-                              <TableHead className="w-[200px]">Деталь</TableHead>
-                              <TableHead>Толщина (микрон)</TableHead>
+                              <TableHead className="w-[200px]">{t('part_header')}</TableHead>
+                              <TableHead>{t('thickness_header')}</TableHead>
                           </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -338,17 +340,17 @@ export function InspectionForm() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Обнаруженные проблемы и фото</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t('issues_and_photos_title')}</CardTitle></CardHeader>
           <CardContent className="space-y-6">
             <FormField name="identifiedIssues" control={form.control} render={({ field }) => (
               <FormItem>
-                <FormLabel>Детальное описание проблем</FormLabel>
+                <FormLabel>{t('detailed_issues_label')}</FormLabel>
                 <FormControl><Textarea rows={4} placeholder="Например: 'Царапина на задней левой двери, изношены передние тормозные колодки...'" {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
             )} />
              <div>
-              <FormLabel className="text-base font-medium mb-4 block">Фотографии</FormLabel>
+              <FormLabel className="text-base font-medium mb-4 block">{t('photos_label')}</FormLabel>
                <Tabs defaultValue="general" className="w-full">
                 <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 h-auto">
                   {photoCategories.map(cat => (
@@ -369,14 +371,14 @@ export function InspectionForm() {
         </Card>
         
         <Card>
-          <CardHeader><CardTitle>Настройки отчета</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t('report_settings_title')}</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
              <FormField
               control={form.control}
               name="language"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Язык отчета</FormLabel>
+                  <FormLabel>{t('report_language_label')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -388,7 +390,7 @@ export function InspectionForm() {
                     </SelectContent>
                   </Select>
                   <FormDescription>
-                    Выберите язык, на котором будет сгенерирован отчет.
+                    {t('report_language_desc')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -399,7 +401,7 @@ export function InspectionForm() {
               name="deletionPeriod"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Срок хранения отчета</FormLabel>
+                  <FormLabel>{t('storage_period_label')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -411,7 +413,7 @@ export function InspectionForm() {
                     </SelectContent>
                   </Select>
                   <FormDescription>
-                    Отчет будет автоматически удален по истечении этого срока.
+                    {t('storage_period_desc')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -425,12 +427,12 @@ export function InspectionForm() {
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Генерация отчета...
+                {t('generating_report_button')}
               </>
             ) : (
               <>
                 <Send className="mr-2 h-4 w-4" />
-                Сгенерировать отчет
+                {t('generate_report_button')}
               </>
             )}
           </Button>
@@ -439,5 +441,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
