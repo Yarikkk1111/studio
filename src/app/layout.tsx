@@ -8,6 +8,7 @@ import { LanguageProvider } from '@/hooks/use-language';
 export const metadata: Metadata = {
   title: 'CarPlusAudit',
   description: 'Приложение для проверки подержанных автомобилей',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
