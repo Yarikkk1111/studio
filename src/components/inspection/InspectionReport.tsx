@@ -14,6 +14,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import { useToast } from '@/hooks/use-toast';
+
 
 interface InspectionReportProps {
   inspection: Inspection;
@@ -49,6 +51,8 @@ const getConditionIcon = (condition: string) => {
 }
 
 export function InspectionReport({ inspection }: InspectionReportProps) {
+  const { toast } = useToast();
+
   const handlePrint = () => {
     window.print();
   };
@@ -56,17 +60,27 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const handleShare = async () => {
     const shareData = {
       title: `Отчет об осмотре ${inspection.make} ${inspection.model}`,
-      text: `Отчет об осмотре автомобиля ${inspection.make} ${inspection.model} ${inspection.year} г.в. VIN: ${inspection.vin}. Итоговая оценка: ${inspection.report.overallAssessment}.`,
+      text: `Подробный отчет об осмотре автомобиля ${inspection.make} ${inspection.model} ${inspection.year} г.в. (VIN: ${inspection.vin}). Итоговая оценка: ${inspection.report.overallAssessment}.`,
       url: window.location.href,
     };
     try {
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        alert('Функция "Поделиться" не поддерживается в вашем браузере.');
+        // Fallback for browsers that do not support the Web Share API
+        await navigator.clipboard.writeText(shareData.url);
+        toast({
+          title: "Ссылка скопирована!",
+          description: "Ссылка на отчет скопирована в буфер обмена.",
+        });
       }
     } catch (err) {
-      console.error("Error sharing", err);
+      console.error("Ошибка при попытке поделиться:", err);
+      toast({
+        variant: "destructive",
+        title: "Ошибка",
+        description: "Не удалось поделиться отчетом.",
+      });
     }
   };
 
