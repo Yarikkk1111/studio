@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/carousel"
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 
 
 interface InspectionReportProps {
@@ -65,6 +66,21 @@ const getConditionIcon = (condition: string) => {
             return null;
     }
 }
+
+const getPaintThicknessIndicator = (valueStr: string) => {
+    const value = parseInt(valueStr, 10);
+    if (isNaN(value) || value < 0) return null; // Ignore non-numeric or negative values
+    
+    let colorClass = '';
+    if (value <= 150) {
+      colorClass = 'bg-green-500'; // Normal
+    } else if (value <= 250) {
+      colorClass = 'bg-yellow-500'; // Repainted (second layer)
+    } else {
+      colorClass = 'bg-red-500'; // Repaired with filler
+    }
+    return <span className={cn("inline-block w-3 h-3 rounded-full", colorClass)} />;
+};
 
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
@@ -161,7 +177,12 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                       {paintMeasurements.filter(m => m.value.trim() !== '').map((m) => (
                           <TableRow key={m.part}>
                               <TableCell>{m.part}</TableCell>
-                              <TableCell className="text-right">{m.value} µm</TableCell>
+                              <TableCell className="text-right">
+                                <div className="flex items-center justify-end gap-2">
+                                  {getPaintThicknessIndicator(m.value)}
+                                  <span>{m.value} µm</span>
+                                </div>
+                              </TableCell>
                           </TableRow>
                       ))}
                   </TableBody>

@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, FormProvider, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -84,10 +84,19 @@ const languageOptions = [
 ]
 
 const carParts = [
-    "Капот", "Крыша", "Крышка багажника", 
-    "Переднее левое крыло", "Передняя левая дверь", "Задняя левая дверь", "Заднее левое крыло",
-    "Переднее правое крыло", "Передняя правая дверь", "Задняя правая дверь", "Заднее правое крыло",
-    "Передний бампер", "Задний бампер"
+    "Капот",
+    "Крыша",
+    "Крышка багажника",
+    "Передний бампер",
+    "Задний бампер",
+    "Переднее левое крыло",
+    "Передняя левая дверь",
+    "Задняя левая дверь",
+    "Заднее левое крыло",
+    "Переднее правое крыло",
+    "Передняя правая дверь",
+    "Задняя правая дверь",
+    "Заднее правое крыло",
 ];
 
 
@@ -218,196 +227,194 @@ export function InspectionForm() {
   ];
 
   return (
-    <FormProvider {...form}>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-4xl mx-auto">
-          <Card>
-            <CardHeader>
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <CardTitle>Основная информация об автомобиле</CardTitle>
-                <VinScanner />
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-4xl mx-auto">
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <CardTitle>Основная информация об автомобиле</CardTitle>
+              <VinScanner />
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <FormField name="make" control={form.control} render={({ field }) => (
+              <FormItem><FormLabel>Марка</FormLabel><FormControl><Input placeholder="e.g. Volkswagen" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField name="model" control={form.control} render={({ field }) => (
+              <FormItem><FormLabel>Модель</FormLabel><FormControl><Input placeholder="e.g. Golf" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField name="year" control={form.control} render={({ field }) => (
+              <FormItem><FormLabel>Год</FormLabel><FormControl><Input type="number" placeholder="e.g. 2018" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField name="vin" control={form.control} render={({ field }) => (
+              <FormItem className="md:col-span-2"><FormLabel>VIN</FormLabel><FormControl><Input placeholder="17-значный VIN" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField name="mileage" control={form.control} render={({ field }) => (
+              <FormItem><FormLabel>Пробег (км)</FormLabel><FormControl><Input type="number" placeholder="e.g. 85000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+            )} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Оценка состояния</CardTitle></CardHeader>
+          <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {Object.keys(conditionLabels).map(key => (
+                      <FormField key={key} name={key as any} control={form.control} render={({ field }) => (
+                          <FormItem>
+                              <FormLabel>{conditionLabels[key]}</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl><SelectTrigger><SelectValue placeholder="Выберите состояние..." /></SelectTrigger></FormControl>
+                                  <SelectContent>{conditionOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent>
+                              </Select>
+                              <FormMessage />
+                          </FormItem>
+                      )} />
+                  ))}
+                  <FormField name="glassAndLighting" control={form.control} render={({ field }) => (
+                      <FormItem><FormLabel>Стекла и освещение</FormLabel><FormControl><Input placeholder="Напр: Все стекла оригинальные, фары без трещин" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField name="documents" control={form.control} render={({ field }) => (
+                      <FormItem><FormLabel>Документы</FormLabel><FormControl><Input placeholder="Напр: СТС и ПТС в порядке, 2 владельца" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
               </div>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <FormField name="make" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Марка</FormLabel><FormControl><Input placeholder="e.g. Volkswagen" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-              <FormField name="model" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Модель</FormLabel><FormControl><Input placeholder="e.g. Golf" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-              <FormField name="year" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Год</FormLabel><FormControl><Input type="number" placeholder="e.g. 2018" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
-              )} />
-              <FormField name="vin" control={form.control} render={({ field }) => (
-                <FormItem className="md:col-span-2"><FormLabel>VIN</FormLabel><FormControl><Input placeholder="17-значный VIN" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-              <FormField name="mileage" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Пробег (км)</FormLabel><FormControl><Input type="number" placeholder="e.g. 85000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
-              )} />
-            </CardContent>
-          </Card>
+              
+              <div>
+                <FormLabel className="text-base font-medium mb-4 block">Измерение толщины ЛКП (Lackschichtmessung)</FormLabel>
+                 <Card>
+                   <Table>
+                      <TableHeader>
+                          <TableRow>
+                              <TableHead className="w-[200px]">Деталь</TableHead>
+                              <TableHead>Толщина (микрон)</TableHead>
+                          </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                          {fields.map((field, index) => (
+                              <TableRow key={field.id}>
+                                  <TableCell className="font-medium">{field.part}</TableCell>
+                                  <TableCell>
+                                      <FormField
+                                          control={form.control}
+                                          name={`paintMeasurements.${index}.value`}
+                                          render={({ field }) => (
+                                              <FormItem>
+                                                  <FormControl>
+                                                      <Input placeholder="e.g. 110" {...field} />
+                                                  </FormControl>
+                                                  <FormMessage />
+                                              </FormItem>
+                                          )}
+                                      />
+                                  </TableCell>
+                              </TableRow>
+                          ))}
+                      </TableBody>
+                   </Table>
+                 </Card>
+              </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardHeader><CardTitle>Оценка состояния</CardTitle></CardHeader>
-            <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {Object.keys(conditionLabels).map(key => (
-                        <FormField key={key} name={key as any} control={form.control} render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{conditionLabels[key]}</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Выберите состояние..." /></SelectTrigger></FormControl>
-                                    <SelectContent>{conditionOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
-                    ))}
-                    <FormField name="glassAndLighting" control={form.control} render={({ field }) => (
-                        <FormItem><FormLabel>Стекла и освещение</FormLabel><FormControl><Input placeholder="Напр: Все стекла оригинальные, фары без трещин" {...field} /></FormControl><FormMessage /></FormItem>
-                    )} />
-                    <FormField name="documents" control={form.control} render={({ field }) => (
-                        <FormItem><FormLabel>Документы</FormLabel><FormControl><Input placeholder="Напр: СТС и ПТС в порядке, 2 владельца" {...field} /></FormControl><FormMessage /></FormItem>
-                    )} />
-                </div>
-                
-                <div>
-                  <FormLabel className="text-base font-medium mb-4 block">Измерение толщины ЛКП (Lackschichtmessung)</FormLabel>
-                   <Card>
-                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="w-[200px]">Деталь</TableHead>
-                                <TableHead>Толщина (микрон)</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {fields.map((field, index) => (
-                                <TableRow key={field.id}>
-                                    <TableCell className="font-medium">{field.part}</TableCell>
-                                    <TableCell>
-                                        <FormField
-                                            control={form.control}
-                                            name={`paintMeasurements.${index}.value`}
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <FormControl>
-                                                        <Input placeholder="e.g. 110" {...field} />
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                     </Table>
-                   </Card>
-                </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader><CardTitle>Обнаруженные проблемы и фото</CardTitle></CardHeader>
-            <CardContent className="space-y-6">
-              <FormField name="identifiedIssues" control={form.control} render={({ field }) => (
+        <Card>
+          <CardHeader><CardTitle>Обнаруженные проблемы и фото</CardTitle></CardHeader>
+          <CardContent className="space-y-6">
+            <FormField name="identifiedIssues" control={form.control} render={({ field }) => (
+              <FormItem>
+                <FormLabel>Детальное описание проблем</FormLabel>
+                <FormControl><Textarea rows={4} placeholder="Например: 'Царапина на задней левой двери, изношены передние тормозные колодки...'" {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+             <div>
+              <FormLabel className="text-base font-medium mb-4 block">Фотографии</FormLabel>
+               <Tabs defaultValue="general" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 h-auto">
+                  {photoCategories.map(cat => (
+                    <TabsTrigger key={cat.value} value={cat.value}>{cat.label}</TabsTrigger>
+                  ))}
+                </TabsList>
+                {photoCategories.map(cat => (
+                  <TabsContent key={cat.value} value={cat.value} className="mt-4">
+                    <PhotoUploader 
+                      form={form} 
+                      category={cat.value as 'general' | 'body' | 'interior' | 'tires' | 'engine' | 'brakes' | 'suspension' | 'documents'} 
+                    />
+                  </TabsContent>
+                ))}
+              </Tabs>
+             </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader><CardTitle>Настройки отчета</CardTitle></CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+             <FormField
+              control={form.control}
+              name="language"
+              render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Детальное описание проблем</FormLabel>
-                  <FormControl><Textarea rows={4} placeholder="Например: 'Царапина на задней левой двери, изношены передние тормозные колодки...'" {...field} /></FormControl>
+                  <FormLabel>Язык отчета</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Выберите язык..." />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {languageOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    Выберите язык, на котором будет сгенерирован отчет.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
-              )} />
-               <div>
-                <FormLabel className="text-base font-medium mb-4 block">Фотографии</FormLabel>
-                 <Tabs defaultValue="general" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 h-auto">
-                    {photoCategories.map(cat => (
-                      <TabsTrigger key={cat.value} value={cat.value}>{cat.label}</TabsTrigger>
-                    ))}
-                  </TabsList>
-                  {photoCategories.map(cat => (
-                    <TabsContent key={cat.value} value={cat.value} className="mt-4">
-                      <PhotoUploader 
-                        form={form} 
-                        category={cat.value as 'general' | 'body' | 'interior' | 'tires' | 'engine' | 'brakes' | 'suspension' | 'documents'} 
-                      />
-                    </TabsContent>
-                  ))}
-                </Tabs>
-               </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader><CardTitle>Настройки отчета</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-               <FormField
-                control={form.control}
-                name="language"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Язык отчета</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Выберите язык..." />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {languageOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Выберите язык, на котором будет сгенерирован отчет.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="deletionPeriod"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Срок хранения отчета</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Выберите как долго хранить отчет..." />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {deletionOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Отчет будет автоматически удален по истечении этого срока.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          <div className="flex justify-end">
-            <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Генерация отчета...
-                </>
-              ) : (
-                <>
-                  <Send className="mr-2 h-4 w-4" />
-                  Сгенерировать отчет
-                </>
               )}
-            </Button>
-          </div>
-        </form>
-      </Form>
-    </FormProvider>
+            />
+            <FormField
+              control={form.control}
+              name="deletionPeriod"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Срок хранения отчета</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Выберите как долго хранить отчет..." />
+                      </Trigger>
+                    </FormControl>
+                    <SelectContent>
+                      {deletionOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    Отчет будет автоматически удален по истечении этого срока.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        <div className="flex justify-end">
+          <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Генерация отчета...
+              </>
+            ) : (
+              <>
+                <Send className="mr-2 h-4 w-4" />
+                Сгенерировать отчет
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }
