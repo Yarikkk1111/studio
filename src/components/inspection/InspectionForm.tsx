@@ -6,7 +6,6 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { add } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 
 import { Button } from '@/components/ui/button';
@@ -59,7 +58,6 @@ const formSchema = z.object({
   mainComponentsCondition: z.string({ required_error: 'Выберите состояние.' }),
   documents: z.string().min(3, { message: 'Опишите состояние документов.' }),
   identifiedIssues: z.string().min(3, { message: 'Опишите найденные проблемы.' }),
-  deletionPeriod: z.string({ required_error: 'Выберите срок хранения.' }),
   language: z.string({ required_error: 'Выберите язык отчета.' }),
   photos: z.object({
     general: z.array(photoSchema).optional(),
@@ -87,13 +85,6 @@ export function InspectionForm() {
     t('condition_needs_replacement'),
     t('condition_engine_noise'),
   ];
-
-  const deletionOptions = [
-    { value: 'manual', label: t('storage_manual')},
-    { value: '1w', label: t('storage_1w')},
-    { value: '2w', label: t('storage_2w')},
-    { value: '1m', label: t('storage_1m')},
-  ]
 
   const languageOptions = [
       { value: 'de', label: 'Deutsch' },
@@ -129,7 +120,6 @@ export function InspectionForm() {
       glassAndLighting: '',
       documents: '',
       identifiedIssues: '',
-      deletionPeriod: '2w',
       language: language,
       photos: {
         general: [],
@@ -182,24 +172,6 @@ export function InspectionForm() {
           comment: p.comment || '',
         }));
       
-      let deletionDate: string | null = null;
-      const now = new Date();
-      switch (values.deletionPeriod) {
-        case '1w':
-          deletionDate = add(now, { weeks: 1 }).toISOString();
-          break;
-        case '2w':
-          deletionDate = add(now, { weeks: 2 }).toISOString();
-          break;
-        case '1m':
-          deletionDate = add(now, { months: 1 }).toISOString();
-          break;
-        case 'manual':
-        default:
-          deletionDate = null;
-          break;
-      }
-
       const newInspection: Inspection = {
         id: uuidv4(),
         date: new Date().toISOString(),
@@ -208,7 +180,6 @@ export function InspectionForm() {
         paintMeasurements: values.paintMeasurements,
         photos: processedPhotos,
         report: report,
-        deletionDate,
       };
 
       saveInspection(newInspection);
@@ -397,29 +368,6 @@ export function InspectionForm() {
                   </Select>
                   <FormDescription>
                     {t('report_language_desc')}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="deletionPeriod"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('storage_period_label')}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder={t('storage_period_placeholder')} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {deletionOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <FormDescription>
-                    {t('storage_period_desc')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

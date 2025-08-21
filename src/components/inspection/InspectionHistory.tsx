@@ -6,7 +6,7 @@ import Link from 'next/link';
 import type { Inspection } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Car, Calendar, Gauge, Trash2, Clock, Wrench } from 'lucide-react';
+import { Car, Calendar, Gauge, Trash2, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -18,12 +18,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { formatDistanceToNow, parseISO } from 'date-fns';
-import { ru, enUS, de } from 'date-fns/locale';
 import { getInspections, deleteInspection } from '@/lib/storage';
 import { useLanguage } from '@/hooks/use-language';
-
-const locales: { [key: string]: Locale } = { ru, en: enUS, de };
 
 const getBadgeVariant = (assessment: string) => {
   switch (assessment) {
@@ -57,18 +53,8 @@ export function InspectionHistory() {
     setInspections(getInspections());
   }, []);
 
-  const activeInspections = useMemo(() => {
-    const now = new Date();
-    return inspections.filter(inspection => {
-      if (!inspection.deletionDate) return true; 
-      try {
-        const deletionDate = parseISO(inspection.deletionDate);
-        return now < deletionDate;
-      } catch (error) {
-        console.error("Invalid deletion date for inspection:", inspection.id);
-        return true; 
-      }
-    }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const sortedInspections = useMemo(() => {
+    return [...inspections].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [inspections]);
 
   const handleDeleteClick = (e: React.MouseEvent, id: string) => {
@@ -87,7 +73,7 @@ export function InspectionHistory() {
     setInspectionToDelete(null);
   }
 
-  if (activeInspections.length === 0) {
+  if (sortedInspections.length === 0) {
     return (
         <div className="text-center py-16 border-2 border-dashed rounded-lg">
             <h2 className="text-xl font-semibold">{t('no_reports_title')}</h2>
@@ -99,7 +85,7 @@ export function InspectionHistory() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {activeInspections.map((inspection) => (
+        {sortedInspections.map((inspection) => (
           <div key={inspection.id} className="relative group">
             <Link href={`/inspection/${inspection.id}`} className="block">
               <Card className="h-full flex flex-col hover:shadow-lg hover:border-primary/50 transition-all duration-200">
@@ -126,12 +112,6 @@ export function InspectionHistory() {
                       <Calendar className="h-4 w-4" />
                       <span>{new Date(inspection.date).toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU')}</span>
                     </div>
-                    {inspection.deletionDate && (
-                       <div className="flex items-center gap-2 text-xs text-amber-600">
-                          <Clock className="h-4 w-4" />
-                          <span>{t('delete_in')} {formatDistanceToNow(parseISO(inspection.deletionDate), { locale: locales[language] })}</span>
-                       </div>
-                    )}
                   </div>
                    <div className="flex items-start gap-2 text-sm pt-2 border-t">
                     <Wrench className="h-4 w-4 mt-1 shrink-0 text-primary" />

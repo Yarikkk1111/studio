@@ -1,8 +1,5 @@
 
 import type { Inspection, PaintMeasurement } from '@/lib/types';
-import { add } from 'date-fns';
-
-const now = new Date();
 
 const defaultPaintMeasurements: PaintMeasurement[] = [
     { part: "Капот", value: "110" },
@@ -47,7 +44,7 @@ export const initialInspections: Inspection[] = [
       overallAssessment: 'Хорошее',
       recommendations: 'Рекомендуется заменить задние шины в ближайшее время. Царапину на бампере можно устранить полировкой.',
     },
-    deletionDate: add(now, { weeks: 2 }).toISOString(), // Expires in 2 weeks
+    language: 'ru',
   },
   {
     id: '2',
@@ -72,7 +69,7 @@ export const initialInspections: Inspection[] = [
       overallAssessment: 'Отличное',
       recommendations: 'Автомобиль не требует вложений. Рекомендуется к покупке.',
     },
-    deletionDate: null, // Manual deletion
+    language: 'ru',
   },
 ];
 
