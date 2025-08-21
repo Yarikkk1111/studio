@@ -69,7 +69,12 @@ const getConditionIcon = (condition: string, t: (key: string) => string) => {
         'Engine Noise': 'condition_engine_noise',
     };
 
-    return conditionsMap[enToKey[condition] ? t(enToKey[condition]) : ''] || null;
+    const key = enToKey[condition];
+    if(key) {
+        return conditionsMap[t(key)] || null;
+    }
+
+    return null;
 }
 
 
