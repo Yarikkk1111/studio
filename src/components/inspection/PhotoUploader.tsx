@@ -14,47 +14,63 @@ interface PhotoWithPreview extends File {
 
 interface PhotoUploaderProps {
   form: UseFormReturn<any>;
+  category: 'general' | 'body' | 'interior' | 'tires';
 }
 
-export function PhotoUploader({ form }: PhotoUploaderProps) {
-  const [photos, setPhotos] = useState<PhotoWithPreview[]>([]);
+export function PhotoUploader({ form, category }: PhotoUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // We derive the photos from the form state to keep it as the single source of truth.
+  const formPhotos = form.watch(`photos.${category}`) || [];
+  
+  const [photos, setPhotos] = useState<PhotoWithPreview[]>([]);
+
   useEffect(() => {
-    // Clean up object URLs on component unmount
+    // This effect synchronizes the local preview state with the form state.
+    const newPhotosWithPreview = (formPhotos as { file: File }[]).map(p => {
+      if (p.file instanceof File && !('preview' in p.file)) {
+        return Object.assign(p.file, {
+          preview: URL.createObjectURL(p.file)
+        });
+      }
+      return p.file as PhotoWithPreview;
+    }).filter(Boolean); // Filter out any potential undefined values
+
+    setPhotos(newPhotosWithPreview);
+
+    // Clean up object URLs on component unmount or when photos change
     return () => {
-      photos.forEach(file => URL.revokeObjectURL(file.preview));
+      newPhotosWithPreview.forEach(file => {
+        // Check if it's our enhanced object before revoking
+        if (file && typeof file.preview === 'string') {
+          URL.revokeObjectURL(file.preview);
+        }
+      });
     };
-  }, [photos]);
+  }, [formPhotos]);
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
-      const filesArray = Array.from(event.target.files).map(file => Object.assign(file, {
-        preview: URL.createObjectURL(file)
-      }));
-
-      const newPhotos = [...photos, ...filesArray];
-      setPhotos(newPhotos);
-      form.setValue('photos', newPhotos.map(p => ({ file: p, comment: '' })));
+      const filesArray = Array.from(event.target.files);
+      const currentPhotos = form.getValues(`photos.${category}`) || [];
+      const newPhotosPayload = filesArray.map(file => ({ file, comment: '' }));
+      form.setValue(`photos.${category}`, [...currentPhotos, ...newPhotosPayload]);
     }
   };
 
   const removePhoto = (index: number) => {
-    const newPhotos = photos.filter((_, i) => i !== index);
-    const photoToRemove = photos[index];
-    URL.revokeObjectURL(photoToRemove.preview);
-    setPhotos(newPhotos);
-    
-    const formPhotos = form.getValues('photos') || [];
-    form.setValue('photos', formPhotos.filter((_: any, i: number) => i !== index));
+    const currentPhotos = form.getValues(`photos.${category}`) || [];
+    const updatedPhotos = currentPhotos.filter((_: any, i: number) => i !== index);
+    form.setValue(`photos.${category}`, updatedPhotos);
   };
   
   const handleCommentChange = (index: number, comment: string) => {
-      const formPhotos = form.getValues('photos') || [];
-      const updatedPhotos = [...formPhotos];
+      const currentPhotos = form.getValues(`photos.${category}`) || [];
+      const updatedPhotos = [...currentPhotos];
       if (updatedPhotos[index]) {
         updatedPhotos[index].comment = comment;
-        form.setValue('photos', updatedPhotos);
+        form.setValue(`photos.${category}`, updatedPhotos);
       }
   };
 
@@ -68,7 +84,7 @@ export function PhotoUploader({ form }: PhotoUploaderProps) {
         <p className="mt-4 text-sm text-muted-foreground">Нажмите для выбора фотографий</p>
         <Input
           ref={fileInputRef}
-          id="photo-upload"
+          id={`photo-upload-${category}`}
           type="file"
           multiple
           accept="image/*"
@@ -87,6 +103,10 @@ export function PhotoUploader({ form }: PhotoUploaderProps) {
                   width={200}
                   height={200}
                   className="w-full h-32 object-cover"
+                  onLoad={() => {
+                    // This is to handle cases where the object URL might become invalid
+                    // e.g., on a fast refresh in development.
+                  }}
                 />
                 <div className="p-2 space-y-2">
                     <div className="relative">
@@ -95,6 +115,7 @@ export function PhotoUploader({ form }: PhotoUploaderProps) {
                         type="text"
                         placeholder="Комментарий..."
                         className="pl-8 text-sm"
+                        defaultValue={formPhotos[index]?.comment || ''}
                         onChange={(e) => handleCommentChange(index, e.target.value)}
                       />
                     </div>
