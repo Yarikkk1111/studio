@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Header } from '@/components/layout/Header';
 
 export const metadata: Metadata = {
-  title: 'CarCheck Simplified',
-  description: 'Упрощенное приложение для проверки подержанных автомобилей',
+  title: 'CarPlusAudit',
+  description: 'Приложение для проверки подержанных автомобилей',
 };
 
 export default function RootLayout({
