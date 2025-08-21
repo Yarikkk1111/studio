@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,7 +25,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Loader2, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { VinScanner } from './VinScanner';
 import { PhotoUploader } from './PhotoUploader';
 import { generateReport } from '@/ai/flows/report-generator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -246,14 +246,9 @@ export function InspectionForm() {
             <FormField name="vin" control={form.control} render={({ field }) => (
               <FormItem className="md:col-span-2">
                 <FormLabel>VIN</FormLabel>
-                <div className="relative">
-                  <FormControl>
-                    <Input placeholder="17-значный VIN" {...field} className="pr-10" />
-                  </FormControl>
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                    <VinScanner />
-                  </div>
-                </div>
+                <FormControl>
+                  <Input placeholder="17-значный VIN" {...field} />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )} />
