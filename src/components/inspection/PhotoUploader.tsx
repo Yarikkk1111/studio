@@ -14,7 +14,7 @@ interface PhotoWithPreview extends File {
 
 interface PhotoUploaderProps {
   form: UseFormReturn<any>;
-  category: 'general' | 'body' | 'interior' | 'tires';
+  category: 'general' | 'body' | 'interior' | 'tires' | 'engine' | 'brakes' | 'suspension' | 'documents';
 }
 
 export function PhotoUploader({ form, category }: PhotoUploaderProps) {

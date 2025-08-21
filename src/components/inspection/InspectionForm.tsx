@@ -48,6 +48,10 @@ const formSchema = z.object({
     body: z.array(photoSchema).optional(),
     interior: z.array(photoSchema).optional(),
     tires: z.array(photoSchema).optional(),
+    engine: z.array(photoSchema).optional(),
+    brakes: z.array(photoSchema).optional(),
+    suspension: z.array(photoSchema).optional(),
+    documents: z.array(photoSchema).optional(),
   }).optional(),
 });
 
@@ -72,6 +76,10 @@ export function InspectionForm() {
         body: [],
         interior: [],
         tires: [],
+        engine: [],
+        brakes: [],
+        suspension: [],
+        documents: [],
       }
     },
   });
@@ -86,6 +94,10 @@ export function InspectionForm() {
         ...(values.photos?.body || []),
         ...(values.photos?.interior || []),
         ...(values.photos?.tires || []),
+        ...(values.photos?.engine || []),
+        ...(values.photos?.brakes || []),
+        ...(values.photos?.suspension || []),
+        ...(values.photos?.documents || []),
       ];
 
       // This is where you would call the AI report generation.
@@ -132,6 +144,10 @@ export function InspectionForm() {
     { value: 'body', label: 'Кузов' },
     { value: 'interior', label: 'Салон' },
     { value: 'tires', label: 'Шины' },
+    { value: 'engine', label: 'Двигатель' },
+    { value: 'brakes', label: 'Тормоза' },
+    { value: 'suspension', label: 'Подвеска' },
+    { value: 'documents', label: 'Документы' },
   ];
 
   return (
@@ -195,7 +211,7 @@ export function InspectionForm() {
                <div>
                 <FormLabel className="text-base font-medium mb-4 block">Фотографии</FormLabel>
                  <Tabs defaultValue="general" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto">
+                  <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 h-auto">
                     {photoCategories.map(cat => (
                       <TabsTrigger key={cat.value} value={cat.value}>{cat.label}</TabsTrigger>
                     ))}
@@ -204,7 +220,7 @@ export function InspectionForm() {
                     <TabsContent key={cat.value} value={cat.value} className="mt-4">
                       <PhotoUploader 
                         form={form} 
-                        category={cat.value as 'general' | 'body' | 'interior' | 'tires'} 
+                        category={cat.value as 'general' | 'body' | 'interior' | 'tires' | 'engine' | 'brakes' | 'suspension' | 'documents'} 
                       />
                     </TabsContent>
                   ))}
