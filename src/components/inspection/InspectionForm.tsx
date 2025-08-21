@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useForm, FormProvider, useFieldArray } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -27,10 +27,16 @@ import { useToast } from '@/hooks/use-toast';
 import { VinScanner } from './VinScanner';
 import { PhotoUploader } from './PhotoUploader';
 import { generateReport } from '@/ai/flows/report-generator';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const photoSchema = z.object({
   file: z.any(),
   comment: z.string(),
+});
+
+const paintMeasurementSchema = z.object({
+  part: z.string(),
+  value: z.string(),
 });
 
 const formSchema = z.object({
@@ -40,7 +46,7 @@ const formSchema = z.object({
   vin: z.string().length(17, { message: 'VIN должен состоять из 17 символов.' }),
   mileage: z.coerce.number().min(0, { message: 'Пробег не может быть отрицательным.' }),
   bodyCondition: z.string({ required_error: 'Выберите состояние.' }),
-  paintworkThickness: z.string().min(3, { message: 'Опишите состояние ЛКП.' }),
+  paintMeasurements: z.array(paintMeasurementSchema),
   glassAndLighting: z.string().min(3, { message: 'Опишите состояние стекол и фар.' }),
   interiorCondition: z.string({ required_error: 'Выберите состояние.' }),
   tireCondition: z.string({ required_error: 'Выберите состояние.' }),
@@ -77,6 +83,14 @@ const languageOptions = [
     { value: 'en', label: 'English' },
 ]
 
+const carParts = [
+    "Капот", "Крыша", "Крышка багажника", 
+    "Переднее левое крыло", "Передняя левая дверь", "Задняя левая дверь", "Заднее левое крыло",
+    "Переднее правое крыло", "Передняя правая дверь", "Задняя правая дверь", "Заднее правое крыло",
+    "Передний бампер", "Задний бампер"
+];
+
+
 export function InspectionForm() {
   const router = useRouter();
   const { toast } = useToast();
@@ -90,7 +104,7 @@ export function InspectionForm() {
       year: undefined,
       vin: '',
       mileage: undefined,
-      paintworkThickness: '',
+      paintMeasurements: carParts.map(part => ({ part, value: '' })),
       glassAndLighting: '',
       documents: '',
       identifiedIssues: '',
@@ -109,11 +123,23 @@ export function InspectionForm() {
     },
   });
 
+  const { fields } = useFieldArray({
+    control: form.control,
+    name: "paintMeasurements",
+  });
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
+      // Serialize paint measurements for the AI prompt
+      const paintworkThickness = values.paintMeasurements
+          .filter(m => m.value.trim() !== '')
+          .map(m => `${m.part}: ${m.value}`)
+          .join('; ');
+
       const report = await generateReport({
         ...values,
+        paintworkThickness,
       });
 
        // In a real app, you would handle file uploads to a storage service
@@ -223,28 +249,62 @@ export function InspectionForm() {
 
           <Card>
             <CardHeader><CardTitle>Оценка состояния</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {Object.keys(conditionLabels).map(key => (
-                  <FormField key={key} name={key as any} control={form.control} render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>{conditionLabels[key]}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Выберите состояние..." /></SelectTrigger></FormControl>
-                            <SelectContent>{conditionOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent>
-                        </Select>
-                        <FormMessage />
-                    </FormItem>
-                  )} />
-              ))}
-               <FormField name="paintworkThickness" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Толщина ЛКП</FormLabel><FormControl><Input placeholder="Напр: Заводской окрас, 100-120 микрон" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-               <FormField name="glassAndLighting" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Стекла и освещение</FormLabel><FormControl><Input placeholder="Напр: Все стекла оригинальные, фары без трещин" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-               <FormField name="documents" control={form.control} render={({ field }) => (
-                <FormItem className="md:col-span-2"><FormLabel>Документы</FormLabel><FormControl><Input placeholder="Напр: СТС и ПТС в порядке, 2 владельца" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
+            <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {Object.keys(conditionLabels).map(key => (
+                        <FormField key={key} name={key as any} control={form.control} render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>{conditionLabels[key]}</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Выберите состояние..." /></SelectTrigger></FormControl>
+                                    <SelectContent>{conditionOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                    ))}
+                    <FormField name="glassAndLighting" control={form.control} render={({ field }) => (
+                        <FormItem><FormLabel>Стекла и освещение</FormLabel><FormControl><Input placeholder="Напр: Все стекла оригинальные, фары без трещин" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField name="documents" control={form.control} render={({ field }) => (
+                        <FormItem><FormLabel>Документы</FormLabel><FormControl><Input placeholder="Напр: СТС и ПТС в порядке, 2 владельца" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                </div>
+                
+                <div>
+                  <FormLabel className="text-base font-medium mb-4 block">Измерение толщины ЛКП (Lackschichtmessung)</FormLabel>
+                   <Card>
+                     <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[200px]">Деталь</TableHead>
+                                <TableHead>Толщина (микрон)</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {fields.map((field, index) => (
+                                <TableRow key={field.id}>
+                                    <TableCell className="font-medium">{field.part}</TableCell>
+                                    <TableCell>
+                                        <FormField
+                                            control={form.control}
+                                            name={`paintMeasurements.${index}.value`}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormControl>
+                                                        <Input placeholder="e.g. 110" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                     </Table>
+                   </Card>
+                </div>
             </CardContent>
           </Card>
 

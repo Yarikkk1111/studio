@@ -15,6 +15,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { useToast } from '@/hooks/use-toast';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 
 interface InspectionReportProps {
@@ -67,6 +68,10 @@ const getConditionIcon = (condition: string) => {
 
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
+  
+  const paintMeasurements = Array.isArray(inspection.paintMeasurements) 
+    ? inspection.paintMeasurements 
+    : [];
 
   const handlePrint = () => {
     window.print();
@@ -140,9 +145,29 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5 text-primary" /> Детальная проверка кузова</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3 text-sm">
+        <CardContent className="space-y-4 text-sm">
             <div className="flex justify-between items-center"><span>Общее состояние кузова:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.bodyCondition)} {inspection.bodyCondition}</span></div>
-            <div className="flex justify-between items-center"><span>Толщина ЛКП:</span> <span className="font-medium">{inspection.paintworkThickness}</span></div>
+            {paintMeasurements.length > 0 && (
+              <div>
+                <h4 className="font-medium mb-2 mt-4">Измерение толщины ЛКП (микрон):</h4>
+                <Table>
+                  <TableHeader>
+                      <TableRow>
+                          <TableHead className="w-[50%]">Деталь</TableHead>
+                          <TableHead className="text-right">Толщина</TableHead>
+                      </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                      {paintMeasurements.filter(m => m.value.trim() !== '').map((m) => (
+                          <TableRow key={m.part}>
+                              <TableCell>{m.part}</TableCell>
+                              <TableCell className="text-right">{m.value} µm</TableCell>
+                          </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
         </CardContent>
       </Card>
 

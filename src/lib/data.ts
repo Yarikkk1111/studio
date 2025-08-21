@@ -1,7 +1,23 @@
-import type { Inspection } from '@/lib/types';
+import type { Inspection, PaintMeasurement } from '@/lib/types';
 import { add } from 'date-fns';
 
 const now = new Date();
+
+const defaultPaintMeasurements: PaintMeasurement[] = [
+    { part: "Капот", value: "110" },
+    { part: "Крыша", value: "105" },
+    { part: "Крышка багажника", value: "115" },
+    { part: "Переднее левое крыло", value: "120" },
+    { part: "Передняя левая дверь", value: "125" },
+    { part: "Задняя левая дверь", value: "122" },
+    { part: "Заднее левое крыло", value: "118" },
+    { part: "Переднее правое крыло", value: "121" },
+    { part: "Передняя правая дверь", value: "123" },
+    { part: "Задняя правая дверь", value: "124" },
+    { part: "Заднее правое крыло", value: "119" },
+    { part: "Передний бампер", value: "" },
+    { part: "Задний бампер", value: "" }
+];
 
 export const inspections: Inspection[] = [
   {
@@ -13,7 +29,7 @@ export const inspections: Inspection[] = [
     vin: 'WVWZZZAUZJXXXXXX',
     mileage: 85000,
     bodyCondition: 'Хорошее',
-    paintworkThickness: 'Заводской окрас, 100-120 микрон',
+    paintMeasurements: defaultPaintMeasurements,
     glassAndLighting: 'Все стекла оригинальные, фары без трещин',
     interiorCondition: 'Отличное',
     tireCondition: 'Требуется замена',
@@ -41,7 +57,7 @@ export const inspections: Inspection[] = [
     vin: 'WBAXXXXXXXXXXXXXX',
     mileage: 42000,
     bodyCondition: 'Отличное',
-    paintworkThickness: 'Заводской окрас, 90-110 микрон',
+    paintMeasurements: defaultPaintMeasurements.map(p => ({...p, value: p.part.includes('бампер') ? '' : '100'})),
     glassAndLighting: 'Все стекла оригинальные, фары в идеальном состоянии',
     interiorCondition: 'Отличное',
     tireCondition: 'Хорошее',
@@ -66,7 +82,11 @@ export const inspections: Inspection[] = [
     vin: 'WAUZZZ8KXXXXXXX',
     mileage: 150000,
     bodyCondition: 'Требуется внимание',
-    paintworkThickness: 'Капот и переднее левое крыло - вторичный окрас, до 300 микрон',
+    paintMeasurements: [
+        ...defaultPaintMeasurements.slice(2).map(p => ({...p, value: '140'})),
+        { part: "Капот", value: "300" },
+        { part: "Переднее левое крыло", value: "280" },
+    ],
     glassAndLighting: 'Лобовое стекло имеет трещину',
     interiorCondition: 'Хорошее',
     tireCondition: 'Хорошее',

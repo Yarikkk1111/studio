@@ -5,6 +5,11 @@ export interface Photo {
   'data-ai-hint'?: string;
 }
 
+export interface PaintMeasurement {
+  part: string;
+  value: string;
+}
+
 export interface Inspection {
   id: string;
   date: string;
@@ -14,19 +19,19 @@ export interface Inspection {
   vin: string;
   mileage: number;
   bodyCondition: string;
-  paintworkThickness: string; // new field
-  glassAndLighting: string; // new field
+  paintMeasurements: PaintMeasurement[];
+  glassAndLighting: string; 
   interiorCondition: string;
   tireCondition: string;
   brakeCondition: string;
   mainComponentsCondition: string;
-  documents: string; // new field
+  documents: string; 
   identifiedIssues: string;
   photos: Photo[];
   report: {
     summary: string;
     overallAssessment: string;
-    recommendations: string; // new field
+    recommendations: string;
   };
-  deletionDate?: string | null; // ISO string for expiration date, or null for manual deletion
+  deletionDate?: string | null; 
 }

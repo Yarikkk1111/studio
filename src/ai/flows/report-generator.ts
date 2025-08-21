@@ -19,7 +19,7 @@ const ReportInputSchema = z.object({
   vin: z.string().describe('The VIN of the car.'),
   mileage: z.number().describe('The mileage of the car.'),
   bodyCondition: z.string().describe('The condition of the car body.'),
-  paintworkThickness: z.string().describe('The paintwork thickness measurements and notes.'),
+  paintworkThickness: z.string().describe('The paintwork thickness measurements and notes. This is a semicolon separated list of part and value, e.g. "Hood: 120; Roof: 110".'),
   glassAndLighting: z.string().describe('The condition of glass and lighting components.'),
   interiorCondition: z.string().describe('The condition of the car interior.'),
   tireCondition: z.string().describe('The condition of the tires.'),
