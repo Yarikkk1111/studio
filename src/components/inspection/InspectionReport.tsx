@@ -60,6 +60,7 @@ const getConditionIcon = (condition: string, t: (key: string) => string) => {
         return conditionsMap[condition];
     }
     
+    // Fallback for different languages if condition is not translated yet in the form data
     const enToKey: { [key: string]: string } = {
         'Excellent': 'condition_excellent',
         'Good': 'condition_good',
@@ -74,7 +75,7 @@ const getConditionIcon = (condition: string, t: (key: string) => string) => {
     }
 
     return null;
-}
+};
 
 
 const getPaintThicknessIndicator = (valueStr: string) => {
@@ -95,7 +96,8 @@ const getPaintThicknessIndicator = (valueStr: string) => {
 
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const locale = language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'ru-RU';
   
   if (!inspection) {
     return null;
@@ -163,11 +165,11 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             </div>
              <div>
                 <p className="text-muted-foreground">{t('mileage_label')}</p>
-                <p className="font-medium">{(inspection.mileage || 0).toLocaleString(t('locale_code'))} km</p>
+                <p className="font-medium">{(inspection.mileage || 0).toLocaleString(locale)} km</p>
             </div>
             <div>
                 <p className="text-muted-foreground">{t('inspection_date_label')}</p>
-                <p className="font-medium">{inspection.date ? new Date(inspection.date).toLocaleDateString(t('locale_code')) : '-'}</p>
+                <p className="font-medium">{inspection.date ? new Date(inspection.date).toLocaleDateString(locale) : '-'}</p>
             </div>
         </CardContent>
       </Card>
