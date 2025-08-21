@@ -426,5 +426,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
