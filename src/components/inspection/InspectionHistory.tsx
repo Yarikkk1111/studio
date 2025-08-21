@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { getInspections, deleteInspection } from '@/lib/storage';
 import { useLanguage } from '@/hooks/use-language';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const getBadgeVariant = (assessment: string) => {
   switch (assessment) {
@@ -47,11 +48,14 @@ const getBadgeVariant = (assessment: string) => {
 export function InspectionHistory() {
   const { t, language } = useLanguage();
   const [inspections, setInspections] = useState<Inspection[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [inspectionToDelete, setInspectionToDelete] = useState<string | null>(null);
 
   useEffect(() => {
+    // Data is fetched only on the client-side
     setInspections(getInspections());
+    setLoading(false);
   }, []);
 
   const sortedInspections = useMemo(() => {
@@ -72,6 +76,34 @@ export function InspectionHistory() {
     }
     setIsAlertOpen(false);
     setInspectionToDelete(null);
+  }
+
+  if (loading) {
+    return (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[...Array(3)].map((_, i) => (
+                <Card key={i} className="h-full flex flex-col">
+                    <div className="grid grid-cols-3">
+                        <div className="col-span-1">
+                            <Skeleton className="h-full w-full" />
+                        </div>
+                        <div className="col-span-2 flex flex-col p-4 space-y-2">
+                             <Skeleton className="h-6 w-3/4" />
+                             <Skeleton className="h-4 w-1/4" />
+                             <Skeleton className="h-5 w-1/2 mt-2" />
+                             <div className="space-y-2 pt-2">
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-full" />
+                             </div>
+                        </div>
+                    </div>
+                     <div className="p-4 border-t">
+                        <Skeleton className="h-8 w-full" />
+                    </div>
+                </Card>
+            ))}
+        </div>
+    )
   }
 
   if (sortedInspections.length === 0) {
