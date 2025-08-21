@@ -60,7 +60,6 @@ const getConditionIcon = (condition?: string) => {
     return null;
 };
 
-
 const getPaintThicknessIndicator = (valueStr?: string) => {
     if (!valueStr) return null;
     const value = parseInt(valueStr, 10);
@@ -80,12 +79,12 @@ const getPaintThicknessIndicator = (valueStr?: string) => {
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
   const { t, language } = useLanguage();
-  const locale = language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'ru-RU';
   
   if (!inspection) {
     return null;
   }
 
+  const locale = language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'ru-RU';
   const report = inspection.report || {};
   const photos = inspection.photos || [];
   const paintMeasurements = Array.isArray(inspection.paintMeasurements) 
