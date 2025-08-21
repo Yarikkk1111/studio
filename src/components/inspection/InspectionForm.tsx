@@ -140,7 +140,6 @@ export function InspectionForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-      // Serialize paint measurements for the AI prompt
       const paintworkThickness = values.paintMeasurements
           .filter(m => m.value.trim() !== '')
           .map(m => `${m.part}: ${m.value}`)
@@ -151,8 +150,6 @@ export function InspectionForm() {
         paintworkThickness,
       });
 
-       // In a real app, you would handle file uploads to a storage service
-      // and then save the URLs. For this demo, we'll just log the file info.
       const allPhotos = [
         ...(values.photos?.general || []),
         ...(values.photos?.body || []),
@@ -184,15 +181,11 @@ export function InspectionForm() {
       
       console.log("Form submitted. Report Generated.", { ...values, report, allPhotos, deletionDate });
 
-
       toast({
         title: "Отчет успешно создан!",
         description: "Вы будете перенаправлены на главную страницу.",
       });
       
-      // In a real app, you would save the new inspection to your database
-      // and the history page would fetch the updated list.
-      // For now, we just redirect. The new report won't appear in the list.
       router.push('/');
 
     } catch (error) {
