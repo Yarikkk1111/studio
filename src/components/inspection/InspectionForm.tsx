@@ -31,6 +31,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { Inspection, Photo } from '@/lib/types';
 import { saveInspection } from '@/lib/storage';
 import { useLanguage } from '@/hooks/use-language';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const photoSchema = z.object({
   file: z.any().optional(),
@@ -329,11 +330,13 @@ export function InspectionForm() {
              <div>
               <FormLabel className="text-base font-medium mb-4 block">{t('photos_label')}</FormLabel>
                <Tabs defaultValue="general" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 h-auto">
-                  {photoCategories.map(cat => (
-                    <TabsTrigger key={cat.value} value={cat.value}>{cat.label}</TabsTrigger>
-                  ))}
-                </TabsList>
+                <ScrollArea className="w-full whitespace-nowrap">
+                    <TabsList className="inline-flex h-auto">
+                      {photoCategories.map(cat => (
+                        <TabsTrigger key={cat.value} value={cat.value}>{cat.label}</TabsTrigger>
+                      ))}
+                    </TabsList>
+                </ScrollArea>
                 {photoCategories.map(cat => (
                   <TabsContent key={cat.value} value={cat.value} className="mt-4">
                     <PhotoUploader 

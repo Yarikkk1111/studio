@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   title: 'CarPlusAudit',
   description: 'Приложение для проверки подержанных автомобилей',
   manifest: '/manifest.json',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F5F5F5' },
+    { media: '(prefers-color-scheme: dark)', color: '#191919' },
+  ],
 };
 
 export default function RootLayout({
