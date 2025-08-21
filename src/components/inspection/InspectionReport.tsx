@@ -60,7 +60,6 @@ const getConditionIcon = (condition: string, t: (key: string) => string) => {
         return conditionsMap[condition];
     }
     
-    // Fallback for older data that might not be using keys
     const enToKey: { [key: string]: string } = {
         'Excellent': 'condition_excellent',
         'Good': 'condition_good',
@@ -79,16 +78,17 @@ const getConditionIcon = (condition: string, t: (key: string) => string) => {
 
 
 const getPaintThicknessIndicator = (valueStr: string) => {
+    if (!valueStr) return null;
     const value = parseInt(valueStr, 10);
-    if (isNaN(value) || value < 0) return null; // Ignore non-numeric or negative values
+    if (isNaN(value) || value < 0) return null;
     
     let colorClass = '';
     if (value <= 150) {
-      colorClass = 'bg-green-500'; // Normal
+      colorClass = 'bg-green-500';
     } else if (value <= 250) {
-      colorClass = 'bg-yellow-500'; // Repainted (second layer)
+      colorClass = 'bg-yellow-500';
     } else {
-      colorClass = 'bg-red-500'; // Repaired with filler
+      colorClass = 'bg-red-500';
     }
     return <span className={cn("inline-block w-3 h-3 rounded-full", colorClass)} />;
 };
@@ -97,6 +97,10 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
   const { t } = useLanguage();
   
+  if (!inspection) {
+    return null;
+  }
+
   const paintMeasurements = Array.isArray(inspection.paintMeasurements) 
     ? inspection.paintMeasurements 
     : [];
@@ -108,7 +112,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const handleShare = async () => {
     const shareData = {
       title: t('share_title', { make: inspection.make, model: inspection.model }),
-      text: t('share_text', { make: inspection.make, model: inspection.model, year: inspection.year, vin: inspection.vin, assessment: inspection.report.overallAssessment }),
+      text: t('share_text', { make: inspection.make, model: inspection.model, year: inspection.year, vin: inspection.vin, assessment: inspection.report?.overallAssessment || '' }),
       url: window.location.href,
     };
     try {
@@ -155,15 +159,15 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div>
                 <p className="text-muted-foreground">VIN</p>
-                <p className="font-medium">{inspection.vin}</p>
+                <p className="font-medium">{inspection.vin || '-'}</p>
             </div>
              <div>
                 <p className="text-muted-foreground">{t('mileage_label')}</p>
-                <p className="font-medium">{inspection.mileage.toLocaleString(t('locale_code'))} km</p>
+                <p className="font-medium">{(inspection.mileage || 0).toLocaleString(t('locale_code'))} km</p>
             </div>
             <div>
                 <p className="text-muted-foreground">{t('inspection_date_label')}</p>
-                <p className="font-medium">{new Date(inspection.date).toLocaleDateString(t('locale_code'))}</p>
+                <p className="font-medium">{inspection.date ? new Date(inspection.date).toLocaleDateString(t('locale_code')) : '-'}</p>
             </div>
         </CardContent>
       </Card>
@@ -173,7 +177,12 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
           <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5 text-primary" />{t('body_check_title')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
-            <div className="flex justify-between items-center"><span>{t('body_condition_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.bodyCondition, t)} {inspection.bodyCondition}</span></div>
+            <div className="flex justify-between items-center">
+              <span>{t('body_condition_label')}:</span> 
+              <span className="flex items-center gap-2 font-medium">
+                {getConditionIcon(inspection.bodyCondition, t)} {inspection.bodyCondition || '-'}
+              </span>
+            </div>
             {paintMeasurements.length > 0 && (
               <div>
                 <h4 className="font-medium mb-2 mt-4">{t('paint_thickness_measurement_label')}:</h4>
@@ -185,7 +194,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                       </TableRow>
                   </TableHeader>
                   <TableBody>
-                      {paintMeasurements.filter(m => m.value.trim() !== '').map((m) => (
+                      {paintMeasurements.filter(m => m.value && m.value.trim() !== '').map((m) => (
                           <TableRow key={m.part}>
                               <TableCell>{m.part}</TableCell>
                               <TableCell className="text-right">
@@ -209,10 +218,10 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 <CardTitle className="flex items-center gap-2"><Wrench className="h-5 w-5 text-primary" />{t('components_condition_title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span>{t('interior_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition, t)} {inspection.interiorCondition}</span></div>
-                <div className="flex justify-between items-center"><span>{t('tires_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition, t)} {inspection.tireCondition}</span></div>
-                <div className="flex justify-between items-center"><span>{t('brakes_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition, t)} {inspection.brakeCondition}</span></div>
-                <div className="flex justify-between items-center"><span>{t('main_components_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.mainComponentsCondition, t)} {inspection.mainComponentsCondition}</span></div>
+                <div className="flex justify-between items-center"><span>{t('interior_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition, t)} {inspection.interiorCondition || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('tires_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition, t)} {inspection.tireCondition || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('brakes_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition, t)} {inspection.brakeCondition || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('main_components_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.mainComponentsCondition, t)} {inspection.mainComponentsCondition || '-'}</span></div>
             </CardContent>
         </Card>
         <Card className="print:border-none print:shadow-none">
@@ -220,8 +229,8 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 <CardTitle className="flex items-center gap-2"><GlassWater className="h-5 w-5 text-primary" />{t('glass_docs_title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span>{t('glass_and_lighting_label')}:</span> <span className="font-medium text-right">{inspection.glassAndLighting}</span></div>
-                <div className="flex justify-between items-center"><span>{t('documents_label')}:</span> <span className="font-medium text-right">{inspection.documents}</span></div>
+                <div className="flex justify-between items-center"><span>{t('glass_and_lighting_label')}:</span> <span className="font-medium text-right">{inspection.glassAndLighting || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('documents_label')}:</span> <span className="font-medium text-right">{inspection.documents || '-'}</span></div>
             </CardContent>
         </Card>
       </div>
@@ -233,25 +242,27 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             <CardContent className="space-y-4">
                  <div>
                     <h3 className="font-semibold mb-2">{t('detailed_issues_label')}:</h3>
-                    <p className="text-sm text-muted-foreground break-words">{inspection.identifiedIssues}</p>
+                    <p className="text-sm text-muted-foreground break-words">{inspection.identifiedIssues || '-'}</p>
                 </div>
-                <Separator />
-                <div>
-                    <h3 className="font-semibold mb-2">{t('summary_label')}:</h3>
-                    <p className="text-sm text-muted-foreground break-words">{inspection.report.summary}</p>
-                </div>
-                 <Separator />
-                <div>
-                    <h3 className="font-semibold mb-2 flex items-center gap-2"><Lightbulb className="h-4 w-4" />{t('recommendations_label')}:</h3>
-                    <p className="text-sm text-muted-foreground break-words">{inspection.report.recommendations}</p>
-                </div>
-                 <Separator />
-                <div className="flex justify-between items-center pt-4">
-                    <h3 className="font-semibold text-lg">{t('overall_assessment_label')}:</h3>
-                    <Badge variant={getBadgeVariant(inspection.report.overallAssessment)} className="text-base px-4 py-1.5">
-                      {inspection.report.overallAssessment}
-                    </Badge>
-                </div>
+                {inspection.report && <>
+                  <Separator />
+                  <div>
+                      <h3 className="font-semibold mb-2">{t('summary_label')}:</h3>
+                      <p className="text-sm text-muted-foreground break-words">{inspection.report.summary}</p>
+                  </div>
+                  <Separator />
+                  <div>
+                      <h3 className="font-semibold mb-2 flex items-center gap-2"><Lightbulb className="h-4 w-4" />{t('recommendations_label')}:</h3>
+                      <p className="text-sm text-muted-foreground break-words">{inspection.report.recommendations}</p>
+                  </div>
+                  <Separator />
+                  <div className="flex justify-between items-center pt-4">
+                      <h3 className="font-semibold text-lg">{t('overall_assessment_label')}:</h3>
+                      <Badge variant={getBadgeVariant(inspection.report.overallAssessment)} className="text-base px-4 py-1.5">
+                        {inspection.report.overallAssessment}
+                      </Badge>
+                  </div>
+                </>}
             </CardContent>
         </Card>
 
@@ -270,7 +281,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                             <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
                                 <Image
                                     src={photo.url}
-                                    alt={photo.comment}
+                                    alt={photo.comment || 'Inspection photo'}
                                     width={600}
                                     height={400}
                                     className="object-cover w-full h-full"
@@ -294,7 +305,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
              <div className="print-only grid grid-cols-2 gap-4">
                 {inspection.photos.map((photo) => (
                     <div key={photo.id} className="p-1 border rounded-lg">
-                        <img src={photo.url} alt={photo.comment} className="w-full h-auto object-cover" />
+                        <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover" />
                         <p className="mt-2 text-sm">{photo.comment}</p>
                     </div>
                 ))}
