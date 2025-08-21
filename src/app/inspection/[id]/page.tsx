@@ -13,11 +13,14 @@ export default function InspectionPage({ params }: { params: { id: string } }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const foundInspection = getInspectionById(id);
-    if (foundInspection) {
-      setInspection(foundInspection);
+    // Check if the component is mounted on the client
+    if (typeof window !== 'undefined') {
+      const foundInspection = getInspectionById(id);
+      if (foundInspection) {
+        setInspection(foundInspection);
+      }
+      setLoading(false);
     }
-    setLoading(false);
   }, [id]);
 
 
@@ -26,7 +29,12 @@ export default function InspectionPage({ params }: { params: { id: string } }) {
   }
 
   if (!inspection) {
-    notFound();
+    // Because getInspectionById can only run on the client, we might briefly see a "not found" state
+    // during server rendering or initial client render before useEffect runs. 
+    // Returning null or a loading indicator here for the server/initial render is often better
+    // than immediately calling notFound() if the data is expected to be client-side.
+    // However, if loading is false and inspection is still null, then it's truly not found.
+    return notFound();
   }
 
   return (
