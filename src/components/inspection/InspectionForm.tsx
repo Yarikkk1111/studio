@@ -40,10 +40,13 @@ const formSchema = z.object({
   vin: z.string().length(17, { message: 'VIN должен состоять из 17 символов.' }),
   mileage: z.coerce.number().min(0, { message: 'Пробег не может быть отрицательным.' }),
   bodyCondition: z.string({ required_error: 'Выберите состояние.' }),
+  paintworkThickness: z.string().min(3, { message: 'Опишите состояние ЛКП.' }),
+  glassAndLighting: z.string().min(3, { message: 'Опишите состояние стекол и фар.' }),
   interiorCondition: z.string({ required_error: 'Выберите состояние.' }),
   tireCondition: z.string({ required_error: 'Выберите состояние.' }),
   brakeCondition: z.string({ required_error: 'Выберите состояние.' }),
   mainComponentsCondition: z.string({ required_error: 'Выберите состояние.' }),
+  documents: z.string().min(3, { message: 'Опишите состояние документов.' }),
   identifiedIssues: z.string().min(3, { message: 'Опишите найденные проблемы.' }),
   deletionPeriod: z.string({ required_error: 'Выберите срок хранения.' }),
   photos: z.object({
@@ -77,9 +80,12 @@ export function InspectionForm() {
     defaultValues: {
       make: '',
       model: '',
-      year: '' as any,
+      year: '',
       vin: '',
-      mileage: '' as any,
+      mileage: '',
+      paintworkThickness: '',
+      glassAndLighting: '',
+      documents: '',
       identifiedIssues: '',
       deletionPeriod: '2w',
       photos: {
@@ -222,6 +228,15 @@ export function InspectionForm() {
                     </FormItem>
                   )} />
               ))}
+               <FormField name="paintworkThickness" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>Толщина ЛКП</FormLabel><FormControl><Input placeholder="Напр: Заводской окрас, 100-120 микрон" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+               <FormField name="glassAndLighting" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>Стекла и освещение</FormLabel><FormControl><Input placeholder="Напр: Все стекла оригинальные, фары без трещин" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+               <FormField name="documents" control={form.control} render={({ field }) => (
+                <FormItem className="md:col-span-2"><FormLabel>Документы</FormLabel><FormControl><Input placeholder="Напр: СТС и ПТС в порядке, 2 владельца" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
             </CardContent>
           </Card>
 

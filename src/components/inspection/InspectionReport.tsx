@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare } from 'lucide-react';
+import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, FileText, Lightbulb } from 'lucide-react';
 import Image from 'next/image';
 import {
   Carousel,
@@ -105,6 +105,16 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             </div>
         </CardContent>
       </Card>
+      
+      <Card className="mb-6 print:border-none print:shadow-none">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5 text-primary" /> Детальная проверка кузова</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+            <div className="flex justify-between items-center"><span>Общее состояние кузова:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.bodyCondition)} {inspection.bodyCondition}</span></div>
+            <div className="flex justify-between items-center"><span>Толщина ЛКП:</span> <span className="font-medium">{inspection.paintworkThickness}</span></div>
+        </CardContent>
+      </Card>
 
       <div className="grid md:grid-cols-2 gap-6 mb-6">
         <Card className="print:border-none print:shadow-none">
@@ -112,7 +122,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 <CardTitle className="flex items-center gap-2"><Wrench className="h-5 w-5 text-primary" /> Состояние узлов</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span>Кузов:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.bodyCondition)} {inspection.bodyCondition}</span></div>
                 <div className="flex justify-between items-center"><span>Салон:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition)} {inspection.interiorCondition}</span></div>
                 <div className="flex justify-between items-center"><span>Шины:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition)} {inspection.tireCondition}</span></div>
                 <div className="flex justify-between items-center"><span>Тормоза:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition)} {inspection.brakeCondition}</span></div>
@@ -120,6 +129,17 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             </CardContent>
         </Card>
         <Card className="print:border-none print:shadow-none">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><GlassWater className="h-5 w-5 text-primary" /> Стекла, освещение и документы</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+                <div className="flex justify-between items-center"><span>Стекла и освещение:</span> <span className="font-medium">{inspection.glassAndLighting}</span></div>
+                <div className="flex justify-between items-center"><span>Документы:</span> <span className="font-medium">{inspection.documents}</span></div>
+            </CardContent>
+        </Card>
+      </div>
+
+       <Card className="mb-6 print:border-none print:shadow-none">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-primary" /> Итоговый отчет</CardTitle>
             </CardHeader>
@@ -134,15 +154,19 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                     <p className="text-sm text-muted-foreground break-words">{inspection.report.summary}</p>
                 </div>
                  <Separator />
-                <div className="flex justify-between items-center">
-                    <h3 className="font-semibold">Общая оценка:</h3>
-                    <Badge variant={getBadgeVariant(inspection.report.overallAssessment)} className="text-base px-3 py-1">
+                <div>
+                    <h3 className="font-semibold mb-2 flex items-center gap-2"><Lightbulb className="h-4 w-4" /> Рекомендации:</h3>
+                    <p className="text-sm text-muted-foreground break-words">{inspection.report.recommendations}</p>
+                </div>
+                 <Separator />
+                <div className="flex justify-between items-center pt-4">
+                    <h3 className="font-semibold text-lg">Общая оценка:</h3>
+                    <Badge variant={getBadgeVariant(inspection.report.overallAssessment)} className="text-base px-4 py-1.5">
                       {inspection.report.overallAssessment}
                     </Badge>
                 </div>
             </CardContent>
         </Card>
-      </div>
 
       {inspection.photos && inspection.photos.length > 0 && (
         <Card className="print:border-none print:shadow-none">

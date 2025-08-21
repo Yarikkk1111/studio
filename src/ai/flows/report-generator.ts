@@ -19,10 +19,13 @@ const ReportInputSchema = z.object({
   vin: z.string().describe('The VIN of the car.'),
   mileage: z.number().describe('The mileage of the car.'),
   bodyCondition: z.string().describe('The condition of the car body.'),
+  paintworkThickness: z.string().describe('The paintwork thickness measurements and notes.'),
+  glassAndLighting: z.string().describe('The condition of glass and lighting components.'),
   interiorCondition: z.string().describe('The condition of the car interior.'),
   tireCondition: z.string().describe('The condition of the tires.'),
   brakeCondition: z.string().describe('The condition of the brakes.'),
-  mainComponentsCondition: z.string().describe('The condition of the main components of the car.'),
+  mainComponentsCondition: z.string().describe('The condition of the main components of the car (engine, transmission).'),
+  documents: z.string().describe('The status and condition of the vehicle documents.'),
   identifiedIssues: z.string().describe('A detailed list of identified issues during the car inspection.'),
 });
 export type ReportInput = z.infer<typeof ReportInputSchema>;
@@ -30,6 +33,7 @@ export type ReportInput = z.infer<typeof ReportInputSchema>;
 const ReportOutputSchema = z.object({
   summary: z.string().describe('A summarized report of the car inspection.'),
   overallAssessment: z.string().describe('The overall condition assessment of the car (e.g., Good, Needs Repair, Not Recommended).'),
+  recommendations: z.string().describe('Actionable recommendations for the potential buyer.'),
 });
 export type ReportOutput = z.infer<typeof ReportOutputSchema>;
 
@@ -38,31 +42,41 @@ const generateReportPrompt = ai.definePrompt({
     name: 'generateReportPrompt',
     input: { schema: ReportInputSchema },
     output: { schema: ReportOutputSchema },
-    prompt: `You are an expert car inspector, skilled at summarizing car inspection reports.
+    prompt: `You are an expert car inspector, skilled at creating detailed and easy-to-understand car inspection reports for clients.
 
-  Based on the following information, generate a concise summary of the car's condition and provide an overall assessment.
+  Based on the following information, generate a concise summary, provide an overall assessment, and give actionable recommendations for the client.
 
   Car Details:
-  Make: {{make}}
-  Model: {{model}}
-  Year: {{year}}
-  VIN: {{vin}}
-  Mileage: {{mileage}}
+  - Make: {{make}}
+  - Model: {{model}}
+  - Year: {{year}}
+  - VIN: {{vin}}
+  - Mileage: {{mileage}}
 
-  Condition:
-  Body: {{bodyCondition}}
-  Interior: {{interiorCondition}}
-  Tires: {{tireCondition}}
-  Brakes: {{brakeCondition}}
-  Main Components: {{mainComponentsCondition}}
+  Inspection Details:
+  - Body Condition: {{bodyCondition}}
+  - Paintwork Thickness: {{paintworkThickness}}
+  - Glass and Lighting: {{glassAndLighting}}
+  - Interior: {{interiorCondition}}
+  - Tires: {{tireCondition}}
+  - Brakes: {{brakeCondition}}
+  - Main Components (Engine, Transmission): {{mainComponentsCondition}}
+  - Documents: {{documents}}
 
   Identified Issues: {{identifiedIssues}}
 
-  Summary:
-  Provide a brief list of the most significant problems found during the inspection.
+  ---
 
-  Overall Assessment:
-  Give an overall condition assessment (e.g., Хорошее, Требует ремонта, Не рекомендовано) based on the information provided.
+  Now, generate the report in three parts:
+
+  1.  **Summary:**
+      Provide a brief list of the most significant positive and negative findings from the inspection.
+
+  2.  **Overall Assessment:**
+      Give an overall condition assessment (e.g., Отличное, Хорошее, Требует ремонта, Не рекомендовано) based on all the information provided.
+
+  3.  **Recommendations:**
+      Provide clear, actionable advice for the potential buyer. For example: "Рекомендуется заменить задние шины в ближайшее время. Царапину на бампере можно устранить полировкой." or "Требуется замена лобового стекла, полная замена тормозов, диагностика двигателя. Покупка связана с высокими рисками."
 `,
   })
 
