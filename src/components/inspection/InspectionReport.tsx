@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, FileText, Lightbulb } from 'lucide-react';
+import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, Lightbulb } from 'lucide-react';
 import Image from 'next/image';
 import {
   Carousel,
