@@ -224,7 +224,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
        <Card className="mb-6 print:border-none print:shadow-none">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-primary" />{t('final_report_title')}</CardTitle>
-            </Header>
+            </CardHeader>
             <CardContent className="space-y-4">
                  <div>
                     <h3 className="font-semibold mb-2">{t('detailed_issues_label')}:</h3>
@@ -256,7 +256,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         <Card className="print:border-none print:shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-primary" />{t('photos_label')}</CardTitle>
-          </Header>
+          </CardHeader>
           <CardContent>
              <Carousel className="w-full max-w-full no-print">
                 <CarouselContent>
