@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Inspection } from '@/lib/types';
@@ -17,6 +18,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/hooks/use-language';
 
 
 interface InspectionReportProps {
@@ -32,7 +34,7 @@ const getBadgeVariant = (assessment: string) => {
     case 'Good':
     case 'Gut':
       return 'default';
-    case 'Требует ремонта':
+    case 'Требуется ремонта':
     case 'Needs Repair':
     case 'Reparaturbedürftig':
       return 'secondary';
@@ -84,6 +86,7 @@ const getPaintThicknessIndicator = (valueStr: string) => {
 
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
+  const { t } = useLanguage();
   
   const paintMeasurements = Array.isArray(inspection.paintMeasurements) 
     ? inspection.paintMeasurements 
@@ -198,10 +201,10 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 <CardTitle className="flex items-center gap-2"><Wrench className="h-5 w-5 text-primary" /> Состояние узлов</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span>Салон:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition)} {inspection.interiorCondition}</span></div>
-                <div className="flex justify-between items-center"><span>Шины:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition)} {inspection.tireCondition}</span></div>
-                <div className="flex justify-between items-center"><span>Тормоза:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition)} {inspection.brakeCondition}</span></div>
-                <div className="flex justify-between items-center"><span>Основные узлы:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.mainComponentsCondition)} {inspection.mainComponentsCondition}</span></div>
+                <div className="flex justify-between items-center"><span>{t('interior_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition)} {inspection.interiorCondition}</span></div>
+                <div className="flex justify-between items-center"><span>{t('tires_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition)} {inspection.tireCondition}</span></div>
+                <div className="flex justify-between items-center"><span>{t('brakes_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition)} {inspection.brakeCondition}</span></div>
+                <div className="flex justify-between items-center"><span>{t('main_components_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.mainComponentsCondition)} {inspection.mainComponentsCondition}</span></div>
             </CardContent>
         </Card>
         <Card className="print:border-none print:shadow-none">
@@ -209,8 +212,8 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 <CardTitle className="flex items-center gap-2"><GlassWater className="h-5 w-5 text-primary" /> Стекла, освещение и документы</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span>Стекла и освещение:</span> <span className="font-medium">{inspection.glassAndLighting}</span></div>
-                <div className="flex justify-between items-center"><span>Документы:</span> <span className="font-medium">{inspection.documents}</span></div>
+                <div className="flex justify-between items-center"><span>{t('glass_and_lighting_label')}:</span> <span className="font-medium text-right">{inspection.glassAndLighting}</span></div>
+                <div className="flex justify-between items-center"><span>{t('documents_label')}:</span> <span className="font-medium text-right">{inspection.documents}</span></div>
             </CardContent>
         </Card>
       </div>
@@ -221,7 +224,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             </CardHeader>
             <CardContent className="space-y-4">
                  <div>
-                    <h3 className="font-semibold mb-2">Обнаруженные проблемы:</h3>
+                    <h3 className="font-semibold mb-2">{t('detailed_issues_label')}:</h3>
                     <p className="text-sm text-muted-foreground break-words">{inspection.identifiedIssues}</p>
                 </div>
                 <Separator />
@@ -248,7 +251,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         <Card className="print:border-none print:shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-primary" /> Фотографии</CardTitle>
-          </CardHeader>
+          </Header>
           <CardContent>
              <Carousel className="w-full max-w-full no-print">
                 <CarouselContent>
@@ -294,3 +297,5 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </div>
   );
 }
+
+    
