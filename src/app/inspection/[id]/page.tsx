@@ -8,20 +8,19 @@ import { useEffect, useState } from "react";
 import type { Inspection } from "@/lib/types";
 
 export default function InspectionPage({ params }: { params: { id: string } }) {
-  const { id } = params;
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // Check if the component is mounted on the client
     if (typeof window !== 'undefined') {
-      const foundInspection = getInspectionById(id);
+      const foundInspection = getInspectionById(params.id);
       if (foundInspection) {
         setInspection(foundInspection);
       }
       setLoading(false);
     }
-  }, [id]);
+  }, [params.id]);
 
 
   if (loading) {

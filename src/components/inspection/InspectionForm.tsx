@@ -73,43 +73,49 @@ const formSchema = z.object({
   }).optional(),
 });
 
-const conditionOptions = ['Отличное', 'Хорошее', 'Требуется внимание', 'Требуется замена', 'Слышен шум от двигателя'];
-
-const deletionOptions = [
-    { value: 'manual', label: 'Бессрочно (вручную)'},
-    { value: '1w', label: '1 неделя'},
-    { value: '2w', label: '2 недели'},
-    { value: '1m', label: '1 месяц'},
-]
-
-const languageOptions = [
-    { value: 'de', label: 'Deutsch' },
-    { value: 'ru', label: 'Русский' },
-    { value: 'en', label: 'English' },
-]
-
-const carParts = [
-    "Капот",
-    "Крыша",
-    "Крышка багажника",
-    "Передний бампер",
-    "Задний бампер",
-    "Переднее левое крыло",
-    "Передняя левая дверь",
-    "Задняя левая дверь",
-    "Заднее левое крыло",
-    "Переднее правое крыло",
-    "Передняя правая дверь",
-    "Задняя правая дверь",
-    "Заднее правое крыло",
-];
-
 
 export function InspectionForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+
+  const conditionOptions = [
+    t('condition_excellent'),
+    t('condition_good'),
+    t('condition_needs_attention'),
+    t('condition_needs_replacement'),
+    t('condition_engine_noise'),
+  ];
+
+  const deletionOptions = [
+    { value: 'manual', label: t('storage_manual')},
+    { value: '1w', label: t('storage_1w')},
+    { value: '2w', label: t('storage_2w')},
+    { value: '1m', label: t('storage_1m')},
+  ]
+
+  const languageOptions = [
+      { value: 'de', label: 'Deutsch' },
+      { value: 'ru', label: 'Русский' },
+      { value: 'en', label: 'English' },
+  ]
+
+  const carParts = [
+      t('part_hood'),
+      t('part_roof'),
+      t('part_trunk_lid'),
+      t('part_front_bumper'),
+      t('part_rear_bumper'),
+      t('part_front_left_fender'),
+      t('part_front_left_door'),
+      t('part_rear_left_door'),
+      t('part_rear_left_fender'),
+      t('part_front_right_fender'),
+      t('part_front_right_door'),
+      t('part_rear_right_door'),
+      t('part_rear_right_fender'),
+  ];
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -124,7 +130,7 @@ export function InspectionForm() {
       documents: '',
       identifiedIssues: '',
       deletionPeriod: '2w',
-      language: 'ru',
+      language: language,
       photos: {
         general: [],
         body: [],
@@ -236,13 +242,13 @@ export function InspectionForm() {
   };
   
   const photoCategories = [
-    { value: 'general', label: 'Общее' },
+    { value: 'general', label: t('photo_cat_general') },
     { value: 'body', label: t('body_label') },
     { value: 'interior', label: t('interior_label') },
     { value: 'tires', label: t('tires_label') },
-    { value: 'engine', label: 'Двигатель' },
+    { value: 'engine', label: t('photo_cat_engine') },
     { value: 'brakes', label: t('brakes_label') },
-    { value: 'suspension', label: 'Подвеска' },
+    { value: 'suspension', label: t('photo_cat_suspension') },
     { value: 'documents', label: t('documents_label') },
   ];
 
@@ -255,25 +261,25 @@ export function InspectionForm() {
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormField name="make" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>{t('make_label')}</FormLabel><FormControl><Input placeholder="e.g. Volkswagen" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>{t('make_label')}</FormLabel><FormControl><Input placeholder={t('make_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField name="model" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>{t('model_label')}</FormLabel><FormControl><Input placeholder="e.g. Golf" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>{t('model_label')}</FormLabel><FormControl><Input placeholder={t('model_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField name="year" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>{t('year_label')}</FormLabel><FormControl><Input type="number" placeholder="e.g. 2018" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>{t('year_label')}</FormLabel><FormControl><Input type="number" placeholder={t('year_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField name="vin" control={form.control} render={({ field }) => (
               <FormItem className="md:col-span-2">
                 <FormLabel>{t('vin_label')}</FormLabel>
                 <FormControl>
-                  <Input placeholder="17-значный VIN" {...field} />
+                  <Input placeholder={t('vin_placeholder')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )} />
             <FormField name="mileage" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>{t('mileage_label')}</FormLabel><FormControl><Input type="number" placeholder="e.g. 85000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>{t('mileage_label')}</FormLabel><FormControl><Input type="number" placeholder={t('mileage_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
             )} />
           </CardContent>
         </Card>
@@ -287,7 +293,7 @@ export function InspectionForm() {
                           <FormItem>
                               <FormLabel>{conditionLabels[key]}</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                  <FormControl><SelectTrigger><SelectValue placeholder="Выберите состояние..." /></SelectTrigger></FormControl>
+                                  <FormControl><SelectTrigger><SelectValue placeholder={t('condition_placeholder')} /></SelectTrigger></FormControl>
                                   <SelectContent>{conditionOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent>
                               </Select>
                               <FormMessage />
@@ -295,10 +301,10 @@ export function InspectionForm() {
                       )} />
                   ))}
                   <FormField name="glassAndLighting" control={form.control} render={({ field }) => (
-                      <FormItem><FormLabel>{t('glass_and_lighting_label')}</FormLabel><FormControl><Input placeholder="Напр: Все стекла оригинальные, фары без трещин" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>{t('glass_and_lighting_label')}</FormLabel><FormControl><Input placeholder={t('glass_and_lighting_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField name="documents" control={form.control} render={({ field }) => (
-                      <FormItem><FormLabel>{t('documents_label')}</FormLabel><FormControl><Input placeholder="Напр: СТС и ПТС в порядке, 2 владельца" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>{t('documents_label')}</FormLabel><FormControl><Input placeholder={t('documents_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
               </div>
               
@@ -345,7 +351,7 @@ export function InspectionForm() {
             <FormField name="identifiedIssues" control={form.control} render={({ field }) => (
               <FormItem>
                 <FormLabel>{t('detailed_issues_label')}</FormLabel>
-                <FormControl><Textarea rows={4} placeholder="Например: 'Царапина на задней левой двери, изношены передние тормозные колодки...'" {...field} /></FormControl>
+                <FormControl><Textarea rows={4} placeholder={t('detailed_issues_placeholder')} {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
             )} />
@@ -382,7 +388,7 @@ export function InspectionForm() {
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Выберите язык..." />
+                        <SelectValue placeholder={t('report_language_placeholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -405,7 +411,7 @@ export function InspectionForm() {
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Выберите как долго хранить отчет..." />
+                        <SelectValue placeholder={t('storage_period_placeholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
