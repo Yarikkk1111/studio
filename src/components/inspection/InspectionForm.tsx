@@ -5,11 +5,13 @@ import { useForm, FormProvider } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { add } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -20,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, Send, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { VinScanner } from './VinScanner';
 import { PhotoUploader } from './PhotoUploader';
@@ -43,6 +45,7 @@ const formSchema = z.object({
   brakeCondition: z.string({ required_error: 'Выберите состояние.' }),
   mainComponentsCondition: z.string({ required_error: 'Выберите состояние.' }),
   identifiedIssues: z.string().min(3, { message: 'Опишите найденные проблемы.' }),
+  deletionPeriod: z.string({ required_error: 'Выберите срок хранения.' }),
   photos: z.object({
     general: z.array(photoSchema).optional(),
     body: z.array(photoSchema).optional(),
@@ -56,6 +59,13 @@ const formSchema = z.object({
 });
 
 const conditionOptions = ['Отличное', 'Хорошее', 'Требуется внимание', 'Требуется замена', 'Слышен шум от двигателя'];
+
+const deletionOptions = [
+    { value: 'manual', label: 'Бессрочно (вручную)'},
+    { value: '1w', label: '1 неделя'},
+    { value: '2w', label: '2 недели'},
+    { value: '1m', label: '1 месяц'},
+]
 
 export function InspectionForm() {
   const router = useRouter();
@@ -71,6 +81,7 @@ export function InspectionForm() {
       vin: '',
       mileage: undefined,
       identifiedIssues: '',
+      deletionPeriod: '2w',
       photos: {
         general: [],
         body: [],
@@ -109,7 +120,25 @@ export function InspectionForm() {
       //   mileage: Number(values.mileage),
       // });
 
-      console.log("Form submitted. Photos would be uploaded and report generated.", { ...values, allPhotos });
+      let deletionDate: string | null = null;
+      const now = new Date();
+      switch (values.deletionPeriod) {
+        case '1w':
+          deletionDate = add(now, { weeks: 1 }).toISOString();
+          break;
+        case '2w':
+          deletionDate = add(now, { weeks: 2 }).toISOString();
+          break;
+        case '1m':
+          deletionDate = add(now, { months: 1 }).toISOString();
+          break;
+        case 'manual':
+        default:
+          deletionDate = null;
+          break;
+      }
+      
+      console.log("Form submitted. Photos would be uploaded and report generated.", { ...values, allPhotos, deletionDate });
 
 
       toast({
@@ -226,6 +255,35 @@ export function InspectionForm() {
                   ))}
                 </Tabs>
                </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader><CardTitle>Настройки отчета</CardTitle></CardHeader>
+            <CardContent>
+              <FormField
+                control={form.control}
+                name="deletionPeriod"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Срок хранения отчета</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Выберите как долго хранить отчет..." />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {deletionOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Отчет будет автоматически удален по истечении этого срока.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </CardContent>
           </Card>
 

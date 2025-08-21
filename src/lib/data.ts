@@ -1,4 +1,7 @@
 import type { Inspection } from '@/lib/types';
+import { add } from 'date-fns';
+
+const now = new Date();
 
 export const inspections: Inspection[] = [
   {
@@ -23,6 +26,7 @@ export const inspections: Inspection[] = [
       summary: 'Автомобиль в хорошем техническом состоянии, за исключением изношенных задних шин. Кузов и салон в отличном состоянии для своего пробега.',
       overallAssessment: 'Хорошее',
     },
+    deletionDate: add(now, { weeks: 2 }).toISOString(), // Expires in 2 weeks
   },
   {
     id: '2',
@@ -43,6 +47,7 @@ export const inspections: Inspection[] = [
       summary: 'Автомобиль в идеальном состоянии. Никаких проблем не обнаружено. Все системы работают исправно.',
       overallAssessment: 'Отличное',
     },
+    deletionDate: null, // Manual deletion
   },
   {
     id: '3',
@@ -66,5 +71,6 @@ export const inspections: Inspection[] = [
       summary: 'Автомобиль требует значительных вложений. Необходима замена тормозной системы и диагностика двигателя. Кузов имеет косметические дефекты.',
       overallAssessment: 'Не рекомендовано',
     },
+    deletionDate: add(now, { months: 1 }).toISOString(), // Expires in 1 month
   },
 ];

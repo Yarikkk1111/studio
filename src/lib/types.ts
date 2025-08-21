@@ -24,4 +24,5 @@ export interface Inspection {
     summary: string;
     overallAssessment: string;
   };
+  deletionDate?: string | null; // ISO string for expiration date, or null for manual deletion
 }
