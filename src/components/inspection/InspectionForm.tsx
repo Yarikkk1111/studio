@@ -147,6 +147,7 @@ export function InspectionForm() {
 
       const report = await generateReport({
         ...values,
+        year: String(values.year),
         paintworkThickness,
       });
 

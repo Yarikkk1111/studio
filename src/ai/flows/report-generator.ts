@@ -15,7 +15,7 @@ import {z} from 'genkit';
 const ReportInputSchema = z.object({
   make: z.string().describe('The make of the car.'),
   model: z.string().describe('The model of the car.'),
-  year: z.number().describe('The year the car was manufactured.'),
+  year: z.string().describe('The year the car was manufactured.'),
   vin: z.string().describe('The VIN of the car.'),
   mileage: z.number().describe('The mileage of the car.'),
   bodyCondition: z.string().describe('The condition of the car body.'),
