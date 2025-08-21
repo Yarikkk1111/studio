@@ -49,6 +49,7 @@ const formSchema = z.object({
   documents: z.string().min(3, { message: 'Опишите состояние документов.' }),
   identifiedIssues: z.string().min(3, { message: 'Опишите найденные проблемы.' }),
   deletionPeriod: z.string({ required_error: 'Выберите срок хранения.' }),
+  language: z.string({ required_error: 'Выберите язык отчета.' }),
   photos: z.object({
     general: z.array(photoSchema).optional(),
     body: z.array(photoSchema).optional(),
@@ -70,6 +71,12 @@ const deletionOptions = [
     { value: '1m', label: '1 месяц'},
 ]
 
+const languageOptions = [
+    { value: 'de', label: 'Deutsch' },
+    { value: 'ru', label: 'Русский' },
+    { value: 'en', label: 'English' },
+]
+
 export function InspectionForm() {
   const router = useRouter();
   const { toast } = useToast();
@@ -80,14 +87,15 @@ export function InspectionForm() {
     defaultValues: {
       make: '',
       model: '',
-      year: '',
+      year: undefined,
       vin: '',
-      mileage: '',
+      mileage: undefined,
       paintworkThickness: '',
       glassAndLighting: '',
       documents: '',
       identifiedIssues: '',
       deletionPeriod: '2w',
+      language: 'de',
       photos: {
         general: [],
         body: [],
@@ -202,13 +210,13 @@ export function InspectionForm() {
                 <FormItem><FormLabel>Модель</FormLabel><FormControl><Input placeholder="e.g. Golf" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField name="year" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Год</FormLabel><FormControl><Input type="number" placeholder="e.g. 2018" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Год</FormLabel><FormControl><Input type="number" placeholder="e.g. 2018" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField name="vin" control={form.control} render={({ field }) => (
                 <FormItem className="md:col-span-2"><FormLabel>VIN</FormLabel><FormControl><Input placeholder="17-значный VIN" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField name="mileage" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Пробег (км)</FormLabel><FormControl><Input type="number" placeholder="e.g. 85000" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Пробег (км)</FormLabel><FormControl><Input type="number" placeholder="e.g. 85000" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
               )} />
             </CardContent>
           </Card>
@@ -273,7 +281,30 @@ export function InspectionForm() {
           
           <Card>
             <CardHeader><CardTitle>Настройки отчета</CardTitle></CardHeader>
-            <CardContent>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+               <FormField
+                control={form.control}
+                name="language"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Язык отчета</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Выберите язык..." />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {languageOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Выберите язык, на котором будет сгенерирован отчет.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="deletionPeriod"

@@ -27,6 +27,7 @@ const ReportInputSchema = z.object({
   mainComponentsCondition: z.string().describe('The condition of the main components of the car (engine, transmission).'),
   documents: z.string().describe('The status and condition of the vehicle documents.'),
   identifiedIssues: z.string().describe('A detailed list of identified issues during the car inspection.'),
+  language: z.string().describe('The language for the generated report (e.g., "de", "en", "ru").'),
 });
 export type ReportInput = z.infer<typeof ReportInputSchema>;
 
@@ -45,6 +46,8 @@ const generateReportPrompt = ai.definePrompt({
     prompt: `You are an expert car inspector, skilled at creating detailed and easy-to-understand car inspection reports for clients.
 
   Based on the following information, generate a concise summary, provide an overall assessment, and give actionable recommendations for the client.
+
+  **IMPORTANT: Generate the entire report (summary, overall assessment, and recommendations) in the following language: {{language}}**
 
   Car Details:
   - Make: {{make}}
@@ -67,13 +70,13 @@ const generateReportPrompt = ai.definePrompt({
 
   ---
 
-  Now, generate the report in three parts:
+  Now, generate the report in three parts in the requested language ({{language}}):
 
   1.  **Summary:**
       Provide a brief list of the most significant positive and negative findings from the inspection.
 
   2.  **Overall Assessment:**
-      Give an overall condition assessment (e.g., Отличное, Хорошее, Требует ремонта, Не рекомендовано) based on all the information provided.
+      Give an overall condition assessment. For Russian use: 'Отличное', 'Хорошее', 'Требует ремонта', 'Не рекомендовано'. For German use: 'Ausgezeichnet', 'Gut', 'Reparaturbedürftig', 'Nicht empfohlen'. For English use: 'Excellent', 'Good', 'Needs Repair', 'Not Recommended'.
 
   3.  **Recommendations:**
       Provide clear, actionable advice for the potential buyer. For example: "Рекомендуется заменить задние шины в ближайшее время. Царапину на бампере можно устранить полировкой." or "Требуется замена лобового стекла, полная замена тормозов, диагностика двигателя. Покупка связана с высокими рисками."
