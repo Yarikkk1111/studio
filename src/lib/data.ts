@@ -35,7 +35,9 @@ export const initialInspections: Inspection[] = [
     mainComponentsCondition: 'Хорошее',
     documents: 'СТС и ПТС в порядке',
     identifiedIssues: 'Задние шины изношены. Небольшая царапина на заднем бампере.',
+    avatarUrl: 'https://placehold.co/400x400.png',
     photos: [
+      { id: 'p0', url: 'https://placehold.co/400x400.png', comment: 'Общий вид автомобиля', 'data-ai-hint': 'car side' },
       { id: 'p1', url: 'https://placehold.co/600x400.png', comment: 'Царапина на заднем бампере', 'data-ai-hint': 'car scratch' },
       { id: 'p2', url: 'https://placehold.co/600x400.png', comment: 'Изношенная задняя шина', 'data-ai-hint': 'worn tire' },
     ],
@@ -63,7 +65,10 @@ export const initialInspections: Inspection[] = [
     mainComponentsCondition: 'Отличное',
     documents: 'Полный комплект документов',
     identifiedIssues: 'Проблем не обнаружено.',
-    photos: [],
+    avatarUrl: 'https://placehold.co/400x400.png',
+    photos: [
+       { id: 'p3', url: 'https://placehold.co/400x400.png', comment: 'BMW X5, общий вид', 'data-ai-hint': 'suv car' },
+    ],
     report: {
       summary: 'Автомобиль в идеальном состоянии. Никаких проблем не обнаружено. Все системы работают исправно.',
       overallAssessment: 'Отличное',
@@ -72,5 +77,3 @@ export const initialInspections: Inspection[] = [
     language: 'ru',
   },
 ];
-
-    

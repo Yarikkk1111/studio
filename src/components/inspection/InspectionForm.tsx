@@ -173,6 +173,10 @@ export function InspectionForm() {
           comment: p.comment || '',
         }));
       
+      const avatarUrl = (values.photos?.general && values.photos.general.length > 0 && values.photos.general[0].file)
+        ? URL.createObjectURL(values.photos.general[0].file)
+        : undefined;
+
       const newInspection: Inspection = {
         id: uuidv4(),
         date: new Date().toISOString(),
@@ -180,6 +184,7 @@ export function InspectionForm() {
         year: values.year,
         paintMeasurements: values.paintMeasurements,
         photos: processedPhotos,
+        avatarUrl,
         report: report,
       };
 

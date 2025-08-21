@@ -3,6 +3,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Inspection } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -88,36 +89,50 @@ export function InspectionHistory() {
         {sortedInspections.map((inspection) => (
           <div key={inspection.id} className="relative group">
             <Link href={`/inspection/${inspection.id}`} className="block">
-              <Card className="h-full flex flex-col hover:shadow-lg hover:border-primary/50 transition-all duration-200">
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <CardTitle className="font-headline text-2xl group-hover:text-primary transition-colors pr-10">{inspection.make} {inspection.model}</CardTitle>
-                    <Badge variant={getBadgeVariant(inspection.report.overallAssessment)}>
-                      {inspection.report.overallAssessment}
-                    </Badge>
-                  </div>
-                  <CardDescription>{inspection.year}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex-grow flex flex-col justify-between space-y-4">
-                  <div className="text-sm text-muted-foreground space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Car className="h-4 w-4" />
-                      <span>VIN: {inspection.vin}</span>
+              <Card className="h-full flex flex-col hover:shadow-lg hover:border-primary/50 transition-all duration-200 overflow-hidden">
+                <div className="grid grid-cols-3">
+                    <div className="col-span-1">
+                       <Image
+                          src={inspection.avatarUrl || 'https://placehold.co/400x400.png'}
+                          alt={`${inspection.make} ${inspection.model}`}
+                          width={400}
+                          height={400}
+                          className="object-cover w-full h-full"
+                          data-ai-hint="car side"
+                        />
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Gauge className="h-4 w-4" />
-                      <span>{inspection.mileage.toLocaleString(language === 'en' ? 'en-US' : 'ru-RU')} km</span>
+                    <div className="col-span-2 flex flex-col">
+                        <CardHeader>
+                          <div className="flex justify-between items-start">
+                            <CardTitle className="font-headline text-xl group-hover:text-primary transition-colors pr-10">{inspection.make} {inspection.model}</CardTitle>
+                          </div>
+                          <CardDescription>{inspection.year}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow flex flex-col justify-between space-y-2 text-xs">
+                          <div>
+                            <Badge variant={getBadgeVariant(inspection.report.overallAssessment)}>
+                              {inspection.report.overallAssessment}
+                            </Badge>
+                          </div>
+                           <div className="text-muted-foreground space-y-1 pt-2">
+                            <div className="flex items-center gap-2">
+                              <Gauge className="h-3 w-3" />
+                              <span>{inspection.mileage.toLocaleString(language === 'en' ? 'en-US' : 'ru-RU')} km</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Calendar className="h-3 w-3" />
+                              <span>{new Date(inspection.date).toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU')}</span>
+                            </div>
+                          </div>
+                        </CardContent>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4" />
-                      <span>{new Date(inspection.date).toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU')}</span>
-                    </div>
-                  </div>
-                   <div className="flex items-start gap-2 text-sm pt-2 border-t">
+                </div>
+                <div className="p-4 border-t text-sm">
+                   <div className="flex items-start gap-2">
                     <Wrench className="h-4 w-4 mt-1 shrink-0 text-primary" />
                     <p className="line-clamp-2 text-foreground/80">{inspection.report.summary}</p>
                   </div>
-                </CardContent>
+                </div>
               </Card>
             </Link>
              <Button 
