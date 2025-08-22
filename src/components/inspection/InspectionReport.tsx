@@ -25,65 +25,65 @@ interface InspectionReportProps {
   inspection: Inspection;
 }
 
-const getBadgeVariant = (assessment?: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
-  if (!assessment) return 'outline';
-  const lowerCaseAssessment = assessment.toLowerCase();
-
-  const good = ['отличное', 'excellent', 'ausgezeichnet', 'хорошее', 'good', 'gut'];
-  const needsRepair = ['требует ремонта', 'needs repair', 'reparaturbedürftig'];
-  const notRecommended = ['не рекомендовано', 'not recommended', 'nicht empfohlen'];
-
-  if (good.some(term => lowerCaseAssessment.includes(term))) return 'default';
-  if (needsRepair.some(term => lowerCaseAssessment.includes(term))) return 'secondary';
-  if (notRecommended.some(term => lowerCaseAssessment.includes(term))) return 'destructive';
-  
-  return 'outline';
-};
-
-const getConditionIcon = (condition?: string) => {
-    if (!condition) return null;
-    const lowerCaseCondition = condition.toLowerCase();
-
-    const good = ['отличное', 'excellent', 'ausgezeichnet', 'хорошее', 'good', 'gut'];
-    const attention = ['требуется внимание', 'needs attention', 'benötigt aufmerksamkeit'];
-    const bad = ['требуется замена', 'needs replacement', 'muss ersetzt werden', 'слышен шум от двигателя', 'engine noise', 'motorgeräusch'];
-
-    if (good.some(term => lowerCaseCondition.includes(term))) {
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
-    }
-    if (attention.some(term => lowerCaseCondition.includes(term))) {
-        return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
-    }
-    if (bad.some(term => lowerCaseCondition.includes(term))) {
-        return <XCircle className="h-5 w-5 text-red-600" />;
-    }
-    return null;
-};
-
-const getPaintThicknessIndicator = (valueStr?: string) => {
-    if (!valueStr) return null;
-    const value = parseInt(valueStr, 10);
-    if (isNaN(value) || value < 0) return null;
-    
-    let colorClass = '';
-    if (value <= 150) {
-      colorClass = 'bg-green-500';
-    } else if (value <= 250) {
-      colorClass = 'bg-yellow-500';
-    } else {
-      colorClass = 'bg-red-500';
-    }
-    return <span className={cn("inline-block w-3 h-3 rounded-full", colorClass)} />;
-};
-
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
   const { t, language } = useLanguage();
-  
+
   if (!inspection) {
     return null;
   }
+
+  const getBadgeVariant = (assessment?: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+    if (!assessment) return 'outline';
+    const lowerCaseAssessment = assessment.toLowerCase();
   
+    const good = ['отличное', 'excellent', 'ausgezeichnet', 'хорошее', 'good', 'gut'];
+    const needsRepair = ['требует ремонта', 'needs repair', 'reparaturbedürftig'];
+    const notRecommended = ['не рекомендовано', 'not recommended', 'nicht empfohlen'];
+  
+    if (good.some(term => lowerCaseAssessment.includes(term))) return 'default';
+    if (needsRepair.some(term => lowerCaseAssessment.includes(term))) return 'secondary';
+    if (notRecommended.some(term => lowerCaseAssessment.includes(term))) return 'destructive';
+    
+    return 'outline';
+  };
+  
+  const getConditionIcon = (condition?: string) => {
+      if (!condition) return null;
+      const lowerCaseCondition = condition.toLowerCase();
+  
+      const good = ['отличное', 'excellent', 'ausgezeichnet', 'хорошее', 'good', 'gut'];
+      const attention = ['требуется внимание', 'needs attention', 'benötigt aufmerksamkeit'];
+      const bad = ['требуется замена', 'needs replacement', 'muss ersetzt werden', 'слышен шум от двигателя', 'engine noise', 'motorgeräusch'];
+  
+      if (good.some(term => lowerCaseCondition.includes(term))) {
+          return <CheckCircle className="h-5 w-5 text-green-600" />;
+      }
+      if (attention.some(term => lowerCaseCondition.includes(term))) {
+          return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
+      }
+      if (bad.some(term => lowerCaseCondition.includes(term))) {
+          return <XCircle className="h-5 w-5 text-red-600" />;
+      }
+      return null;
+  };
+  
+  const getPaintThicknessIndicator = (valueStr?: string) => {
+      if (!valueStr) return null;
+      const value = parseInt(valueStr, 10);
+      if (isNaN(value) || value < 0) return null;
+      
+      let colorClass = '';
+      if (value <= 150) {
+        colorClass = 'bg-green-500';
+      } else if (value <= 250) {
+        colorClass = 'bg-yellow-500';
+      } else {
+        colorClass = 'bg-red-500';
+      }
+      return <span className={cn("inline-block w-3 h-3 rounded-full", colorClass)} />;
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -115,7 +115,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       }
     } catch (err) {
       console.error("Error sharing:", err);
-      // Fallback to clipboard copy if native share fails, except for AbortError
+      // Fallback to copying URL to clipboard if sharing fails, but not for AbortError
       if ((err as Error).name !== 'AbortError') {
         try {
           await navigator.clipboard.writeText(shareData.url);
