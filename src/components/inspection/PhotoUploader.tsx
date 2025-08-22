@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Upload, X, MessageSquare, Pencil } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 import { useLanguage } from '@/hooks/use-language';
-import { PhotoEditor } from './PhotoEditor';
+import { PhotoEditorClient } from './ClientPhotoComponents';
 import type { DefectMark } from '@/lib/types';
 
 interface PhotoWithPreview extends File {
@@ -164,7 +164,7 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
         </div>
       )}
        {isEditorOpen && editingPhoto && (
-            <PhotoEditor
+            <PhotoEditorClient
                 isOpen={isEditorOpen}
                 onClose={() => setIsEditorOpen(false)}
                 imageUrl={editingPhoto.url}

@@ -30,13 +30,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
+import { PhotoWithDefectsClient } from './ClientPhotoComponents';
 
 
 interface InspectionReportProps {
   inspection: Inspection;
 }
 
-const PhotoWithDefects = ({ photo }: { photo: Photo }) => {
+export const PhotoWithDefects = ({ photo }: { photo: Photo }) => {
     const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
     const [img, setImg] = useState<HTMLImageElement | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -396,7 +397,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                                         <div className="p-1">
                                             <Card>
                                                 <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
-                                                    <PhotoWithDefects photo={photo} />
+                                                    <PhotoWithDefectsClient photo={photo} />
                                                 </CardContent>
                                                 <div className="p-4 text-sm min-h-[64px]">
                                                     {photo.comment && (
