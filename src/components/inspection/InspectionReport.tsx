@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, Lightbulb, HardDrive, Sprout } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { PhotoWithDefects } from './PhotoWithDefects';
 import {
   Carousel,
   CarouselContent,
@@ -27,12 +27,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
-
-const PhotoWithDefects = dynamic(() => import('./PhotoWithDefects').then(mod => mod.PhotoWithDefects), { 
-    ssr: false,
-    loading: () => <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />
-});
-
 
 interface InspectionReportProps {
   inspection: Inspection;
