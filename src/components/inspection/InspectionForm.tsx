@@ -110,6 +110,17 @@ export function InspectionForm() {
       t('part_rear_right_door'),
       t('part_rear_right_fender'),
   ];
+  
+  const photoCategories = [
+    { value: 'general', label: t('photo_cat_general') },
+    { value: 'body', label: t('body_label') },
+    { value: 'interior', label: t('interior_label') },
+    { value: 'tires', label: t('tires_label') },
+    { value: 'engine', label: t('photo_cat_engine') },
+    { value: 'brakes', label: t('brakes_label') },
+    { value: 'suspension', label: t('photo_cat_suspension') },
+    { value: 'documents', label: t('documents_label') },
+  ];
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -151,7 +162,6 @@ export function InspectionForm() {
           .map(m => `${m.part}: ${m.value}`)
           .join('; ');
 
-      // Create a clean payload for the AI model
       const reportPayload = {
         make: values.make || 'N/A',
         model: values.model || 'N/A',
@@ -172,24 +182,21 @@ export function InspectionForm() {
 
       const report = await generateReport(reportPayload);
 
-      const allPhotosRaw = [
-        ...(values.photos?.general || []),
-        ...(values.photos?.body || []),
-        ...(values.photos?.interior || []),
-        ...(values.photos?.tires || []),
-        ...(values.photos?.engine || []),
-        ...(values.photos?.brakes || []),
-        ...(values.photos?.suspension || []),
-        ...(values.photos?.documents || []),
-      ];
-
-      const processedPhotos: Photo[] = allPhotosRaw
-        .filter(p => p.file)
-        .map((p, index) => ({
-          id: `photo-${uuidv4()}`,
-          url: URL.createObjectURL(p.file), // In a real app, you'd upload this and get a URL
-          comment: p.comment || '',
-        }));
+      const processedPhotos: Photo[] = [];
+      photoCategories.forEach(cat => {
+        const categoryPhotos = values.photos?.[cat.value as keyof typeof values.photos] || [];
+        categoryPhotos.forEach(p => {
+          if (p.file) {
+            processedPhotos.push({
+              id: `photo-${uuidv4()}`,
+              url: URL.createObjectURL(p.file),
+              comment: p.comment || '',
+              category: cat.value,
+              categoryLabel: cat.label,
+            });
+          }
+        });
+      });
       
       let avatarUrl: string | undefined = undefined;
       if (values.avatarFile) {
@@ -250,17 +257,6 @@ export function InspectionForm() {
     brakeCondition: t('brakes_label'),
     mainComponentsCondition: t('main_components_label'),
   };
-  
-  const photoCategories = [
-    { value: 'general', label: t('photo_cat_general') },
-    { value: 'body', label: t('body_label') },
-    { value: 'interior', label: t('interior_label') },
-    { value: 'tires', label: t('tires_label') },
-    { value: 'engine', label: t('photo_cat_engine') },
-    { value: 'brakes', label: t('brakes_label') },
-    { value: 'suspension', label: t('photo_cat_suspension') },
-    { value: 'documents', label: t('documents_label') },
-  ];
 
   return (
     <Form {...form}>
@@ -453,7 +449,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
-
-    

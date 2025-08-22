@@ -2,6 +2,8 @@ export interface Photo {
   id: string;
   url: string;
   comment: string;
+  category: string;
+  categoryLabel: string;
   'data-ai-hint'?: string;
 }
 

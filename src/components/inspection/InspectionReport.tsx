@@ -1,13 +1,14 @@
 
 'use client';
 
-import type { Inspection } from '@/lib/types';
+import type { Inspection, Photo } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, Lightbulb } from 'lucide-react';
 import Image from 'next/image';
+import { useMemo } from 'react';
 import {
   Carousel,
   CarouselContent,
@@ -15,6 +16,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
@@ -29,6 +32,21 @@ interface InspectionReportProps {
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
   const { t, language } = useLanguage();
+
+  const groupedPhotos = useMemo(() => {
+    if (!inspection.photos) return {};
+    return inspection.photos.reduce((acc, photo) => {
+      const category = photo.category || 'general';
+      if (!acc[category]) {
+        acc[category] = {
+            label: photo.categoryLabel || t(`photo_cat_${category}`) || category,
+            photos: [],
+        };
+      }
+      acc[category].photos.push(photo);
+      return acc;
+    }, {} as Record<string, { label: string; photos: Photo[] }>);
+  }, [inspection.photos, t]);
 
   if (!inspection) {
     return null;
@@ -91,8 +109,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
   const handleShare = async () => {
      try {
-        // We can't share local blob URLs, so we remove photos for sharing.
-        const shareableInspection = { ...inspection, photos: [], avatarUrl: '' };
+        const shareableInspection = { ...inspection };
         const jsonString = JSON.stringify(shareableInspection);
         const compressed = LZString.compressToEncodedURIComponent(jsonString);
         
@@ -278,41 +295,65 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             <CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-primary" />{t('photos_label')}</CardTitle>
           </CardHeader>
           <CardContent>
-             <Carousel className="w-full max-w-full no-print">
-                <CarouselContent>
-                    {photos.map((photo) => (
-                    <CarouselItem key={photo.id} className="md:basis-1/2 lg:basis-1/3">
-                        <div className="p-1">
-                        <Card>
-                            <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
-                                <Image
-                                    src={photo.url}
-                                    alt={photo.comment || 'Inspection photo'}
-                                    width={600}
-                                    height={400}
-                                    className="object-cover w-full h-full"
-                                    data-ai-hint={photo['data-ai-hint']}
-                                />
-                            </CardContent>
-                             <div className="p-4 text-sm min-h-[64px]">
-                                <p className="flex items-start gap-2 text-muted-foreground">
-                                    <MessageSquare className="h-4 w-4 mt-1 shrink-0" />
-                                    <span className="break-words">{photo.comment || ''}</span>
-                                </p>
-                             </div>
-                        </Card>
+             <Tabs defaultValue={Object.keys(groupedPhotos)[0]} className="w-full no-print">
+                <ScrollArea className="w-full whitespace-nowrap">
+                    <TabsList className="inline-flex h-auto">
+                        {Object.keys(groupedPhotos).map(catKey => (
+                            <TabsTrigger key={catKey} value={catKey}>
+                                {groupedPhotos[catKey].label} ({groupedPhotos[catKey].photos.length})
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </ScrollArea>
+                {Object.keys(groupedPhotos).map(catKey => (
+                    <TabsContent key={catKey} value={catKey} className="mt-4">
+                        <Carousel className="w-full max-w-full">
+                            <CarouselContent>
+                                {groupedPhotos[catKey].photos.map((photo) => (
+                                    <CarouselItem key={photo.id} className="md:basis-1/2 lg:basis-1/3">
+                                        <div className="p-1">
+                                            <Card>
+                                                <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
+                                                    <Image
+                                                        src={photo.url}
+                                                        alt={photo.comment || 'Inspection photo'}
+                                                        width={600}
+                                                        height={400}
+                                                        className="object-cover w-full h-full"
+                                                        data-ai-hint={photo['data-ai-hint']}
+                                                    />
+                                                </CardContent>
+                                                <div className="p-4 text-sm min-h-[64px]">
+                                                    <p className="flex items-start gap-2 text-muted-foreground">
+                                                        <MessageSquare className="h-4 w-4 mt-1 shrink-0" />
+                                                        <span className="break-words">{photo.comment || ''}</span>
+                                                    </p>
+                                                </div>
+                                            </Card>
+                                        </div>
+                                    </CarouselItem>
+                                ))}
+                            </CarouselContent>
+                             {groupedPhotos[catKey].photos.length > 3 && <>
+                                <CarouselPrevious />
+                                <CarouselNext />
+                             </>}
+                        </Carousel>
+                    </TabsContent>
+                ))}
+             </Tabs>
+             <div className="print-only">
+                {Object.keys(groupedPhotos).map(catKey => (
+                    <div key={`print-${catKey}`} className="mb-6">
+                        <h3 className="font-bold text-lg mb-2 border-b pb-2">{groupedPhotos[catKey].label}</h3>
+                        <div className="grid grid-cols-2 gap-4">
+                            {groupedPhotos[catKey].photos.map((photo) => (
+                                <div key={photo.id} className="p-1 border rounded-lg break-inside-avoid">
+                                    <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover rounded-md" />
+                                    <p className="mt-2 text-sm">{photo.comment || ''}</p>
+                                </div>
+                            ))}
                         </div>
-                    </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-            </Carousel>
-             <div className="print-only grid grid-cols-2 gap-4">
-                {photos.map((photo) => (
-                    <div key={photo.id} className="p-1 border rounded-lg">
-                        <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover" />
-                        <p className="mt-2 text-sm">{photo.comment || ''}</p>
                     </div>
                 ))}
             </div>
