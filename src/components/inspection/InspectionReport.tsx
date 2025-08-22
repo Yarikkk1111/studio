@@ -1,15 +1,14 @@
 
 'use client';
 
-import type { Inspection, Photo, DefectMark } from '@/lib/types';
+import type { Inspection, Photo } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, Lightbulb, HardDrive, Sprout } from 'lucide-react';
-import { Stage, Layer, Image as KonvaImage, Circle } from 'react-konva';
-import type Konva from 'konva';
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Carousel,
   CarouselContent,
@@ -20,8 +19,6 @@ import {
 import {
     Dialog,
     DialogContent,
-    DialogHeader,
-    DialogTitle,
 } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -32,84 +29,26 @@ import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
 
 
+const PhotoWithDefects = dynamic(() => import('./ClientPhotoComponents').then(m => m.PhotoWithDefectsClient), {
+    ssr: false,
+    loading: () => <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />
+});
+
+
 interface InspectionReportProps {
   inspection: Inspection;
 }
 
-export const PhotoWithDefects = ({ photo }: { photo: Photo }) => {
-    const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
-    const [img, setImg] = useState<HTMLImageElement | null>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-
-    useEffect(() => {
-        const image = new window.Image();
-        image.src = photo.url;
-        image.onload = () => {
-            setImg(image);
-        };
-    }, [photo.url]);
-
-    useEffect(() => {
-        if (img && containerRef.current) {
-            const containerWidth = containerRef.current.offsetWidth;
-            if (containerWidth > 0) {
-                const scale = containerWidth / img.width;
-                setImageSize({ width: containerWidth, height: img.height * scale });
-            }
-        }
-    }, [img, photo]);
-    
-    // Fallback for resize observer
-    useEffect(() => {
-        const handleResize = () => {
-            if (img && containerRef.current) {
-                const containerWidth = containerRef.current.offsetWidth;
-                const scale = containerWidth / img.width;
-                setImageSize({ width: containerWidth, height: img.height * scale });
-            }
-        }
-        window.addEventListener('resize', handleResize);
-        handleResize();
-        return () => window.removeEventListener('resize', handleResize)
-    }, [img]);
-
-
-    if (!img) return <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />;
-
-    return (
-        <>
-            <div ref={containerRef} className="relative w-full cursor-pointer" onClick={() => setIsModalOpen(true)}>
-                <Stage width={imageSize.width} height={imageSize.height}>
-                    <Layer>
-                        <KonvaImage image={img} width={imageSize.width} height={imageSize.height} />
-                        {(photo.defects || []).map((defect, i) => (
-                            <Circle
-                                key={i}
-                                x={defect.x * imageSize.width}
-                                y={defect.y * imageSize.height}
-                                radius={defect.radius}
-                                fill="rgba(255,0,0,0.5)"
-                                stroke="red"
-                                strokeWidth={2}
-                            />
-                        ))}
-                    </Layer>
-                </Stage>
-            </div>
-            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-                <DialogContent className="max-w-4xl p-2">
-                    <img src={photo.url} alt={photo.comment} className="max-h-[80vh] w-auto mx-auto"/>
-                </DialogContent>
-            </Dialog>
-        </>
-    );
-};
-
-
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
   const { t, language } = useLanguage();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalImage, setModalImage] = useState<Photo | null>(null);
+
+  const openModal = (photo: Photo) => {
+    setModalImage(photo);
+    setIsModalOpen(true);
+  }
 
   const groupedPhotos = useMemo(() => {
     if (!inspection.photos) return {};
@@ -234,6 +173,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     : [];
 
   return (
+    <>
     <div className="max-w-4xl mx-auto bg-card p-4 sm:p-6 lg:p-8 rounded-lg shadow-lg print:shadow-none print:bg-white" id="report-content">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
         <div>
@@ -395,7 +335,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                                     <CarouselItem key={photo.id} className="md:basis-1/2 lg:basis-1/3">
                                         <div className="p-1">
                                             <Card>
-                                                <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
+                                                <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg cursor-pointer" onClick={() => openModal(photo)}>
                                                     <PhotoWithDefects photo={photo} />
                                                 </CardContent>
                                                 <div className="p-4 text-sm min-h-[64px]">
@@ -457,5 +397,11 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         </Card>
       )}
     </div>
+    <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="max-w-4xl p-2">
+            {modalImage && <img src={modalImage.url} alt={modalImage.comment} className="max-h-[80vh] w-auto mx-auto"/>}
+        </DialogContent>
+    </Dialog>
+    </>
   );
 }
