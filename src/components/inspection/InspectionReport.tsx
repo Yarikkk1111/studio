@@ -90,47 +90,52 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
   const handleShare = async () => {
     const reportData = inspection.report || {};
+    const textToShare = t('share_text', {
+      make: inspection.make,
+      model: inspection.model,
+      year: inspection.year,
+      vin: inspection.vin,
+      assessment: reportData.overallAssessment || 'N/A',
+      recommendations: reportData.recommendations || 'N/A'
+    });
+
     const shareData = {
       title: t('share_title', { make: inspection.make, model: inspection.model }),
-      text: t('share_text', {
-        make: inspection.make,
-        model: inspection.model,
-        year: inspection.year,
-        vin: inspection.vin,
-        assessment: reportData.overallAssessment || 'N/A',
-        recommendations: reportData.recommendations || 'N/A'
-      }),
-      url: window.location.href,
+      text: textToShare,
+      url: window.location.href, // We keep the URL for native sharing which might use it
     };
 
     try {
+      // Use native share API if available (common on mobile)
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        await navigator.clipboard.writeText(shareData.url);
+        // Fallback for desktops: copy the detailed text to clipboard
+        await navigator.clipboard.writeText(textToShare);
         toast({
           title: t('share_copy_title'),
-          description: t('share_copy_desc_url'),
+          description: t('share_copy_desc_text'),
         });
       }
     } catch (err) {
       console.error("Error sharing:", err);
-      if ((err as Error).name !== 'AbortError') {
+       if ((err as Error).name !== 'AbortError') {
         try {
-          await navigator.clipboard.writeText(shareData.url);
+          // As a final fallback, try copying the text again.
+          await navigator.clipboard.writeText(textToShare);
           toast({
             title: t('share_copy_title'),
-            description: t('share_copy_desc_url'),
+            description: t('share_copy_desc_text'),
           });
         } catch (copyErr) {
-          console.error("Error copying to clipboard:", copyErr);
-          toast({
-            variant: "destructive",
-            title: t('share_error_title'),
-            description: t('share_error_desc'),
-          });
+            console.error("Error copying to clipboard:", copyErr);
+            toast({
+              variant: "destructive",
+              title: t('share_error_title'),
+              description: t('share_error_desc'),
+            });
         }
-      }
+       }
     }
   };
 
