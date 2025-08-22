@@ -64,17 +64,18 @@ const ReportSkeleton = () => (
 export default function InspectionPage({ params }: { params: { id: string } }) {
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [loading, setLoading] = useState(true);
+  const id = params.id;
 
   useEffect(() => {
     // Check if the component is mounted on the client to safely access localStorage
     if (typeof window !== 'undefined') {
-      const foundInspection = getInspectionById(params.id);
+      const foundInspection = getInspectionById(id);
       if (foundInspection) {
         setInspection(foundInspection);
       }
       setLoading(false);
     }
-  }, [params.id]);
+  }, [id]);
 
 
   if (loading) {
