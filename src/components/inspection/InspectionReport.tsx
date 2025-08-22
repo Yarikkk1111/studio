@@ -83,6 +83,56 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   if (!inspection) {
     return null;
   }
+  
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleShare = async () => {
+    const report = inspection.report || {};
+    const shareData = {
+      title: t('share_title', { make: inspection.make, model: inspection.model }),
+      text: t('share_text', {
+        make: inspection.make,
+        model: inspection.model,
+        year: inspection.year,
+        vin: inspection.vin,
+        assessment: report.overallAssessment || 'N/A',
+        recommendations: report.recommendations || 'N/A'
+      }),
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast({
+          title: t('share_copy_title'),
+          description: t('share_copy_desc_url'),
+        });
+      }
+    } catch (err) {
+      console.error("Error sharing:", err);
+      if ((err as Error).name !== 'AbortError') {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          toast({
+            title: t('share_copy_title'),
+            description: t('share_copy_desc_url'),
+          });
+        } catch (copyErr) {
+          console.error("Error copying to clipboard:", copyErr);
+          toast({
+            variant: "destructive",
+            title: t('share_error_title'),
+            description: t('share_error_desc'),
+          });
+        }
+      }
+    }
+  };
 
   const locale = language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'ru-RU';
   const report = inspection.report || {};
@@ -90,57 +140,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const paintMeasurements = Array.isArray(inspection.paintMeasurements) 
     ? inspection.paintMeasurements 
     : [];
-
-  const handlePrint = () => {
-    window.print();
-  };
-  
-  const handleShare = async () => {
-    const shareText = t('share_text', { 
-        make: inspection.make, 
-        model: inspection.model, 
-        year: inspection.year, 
-        vin: inspection.vin, 
-        assessment: report.overallAssessment || '',
-        recommendations: report.recommendations || ''
-    });
-
-    const shareData = {
-      title: t('share_title', { make: inspection.make, model: inspection.model }),
-      text: shareText,
-      url: window.location.href,
-    };
-
-    try {
-        if (navigator.share) {
-            await navigator.share(shareData);
-        } else {
-            await navigator.clipboard.writeText(shareData.url);
-            toast({
-                title: t('share_copy_title'),
-                description: t('share_copy_desc_url'),
-            });
-        }
-    } catch (err) {
-      console.error("Error sharing:", err);
-      if ((err as Error).name !== 'AbortError') {
-         try {
-            await navigator.clipboard.writeText(shareText);
-            toast({
-                title: t('share_copy_title'),
-                description: t('share_copy_desc_text'),
-            });
-        } catch (copyErr) {
-            console.error("Error copying to clipboard:", copyErr);
-            toast({
-                variant: "destructive",
-                title: t('share_error_title'),
-                description: t('share_error_desc'),
-            });
-        }
-      }
-    }
-  };
 
   return (
     <div className="max-w-4xl mx-auto bg-card p-4 sm:p-6 lg:p-8 rounded-lg shadow-lg print:shadow-none print:bg-white" id="report-content">
