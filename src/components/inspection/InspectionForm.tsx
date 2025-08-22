@@ -46,21 +46,21 @@ const paintMeasurementSchema = z.object({
 });
 
 const formSchema = z.object({
-  make: z.string().min(2, { message: 'Минимум 2 символа.' }),
-  model: z.string().min(1, { message: 'Минимум 1 символ.' }),
-  year: z.coerce.number().min(1900, { message: 'Некорректный год.' }).max(new Date().getFullYear() + 1, { message: 'Год не может быть в будущем.' }),
-  vin: z.string().length(17, { message: 'VIN должен состоять из 17 символов.' }),
-  mileage: z.coerce.number().min(0, { message: 'Пробег не может быть отрицательным.' }),
-  bodyCondition: z.string({ required_error: 'Выберите состояние.' }),
-  paintMeasurements: z.array(paintMeasurementSchema),
-  glassAndLighting: z.string().min(3, { message: 'Опишите состояние стекол и фар.' }),
-  interiorCondition: z.string({ required_error: 'Выберите состояние.' }),
-  tireCondition: z.string({ required_error: 'Выберите состояние.' }),
-  brakeCondition: z.string({ required_error: 'Выберите состояние.' }),
-  mainComponentsCondition: z.string({ required_error: 'Выберите состояние.' }),
-  documents: z.string().min(3, { message: 'Опишите состояние документов.' }),
-  identifiedIssues: z.string().min(3, { message: 'Опишите найденные проблемы.' }),
-  language: z.string({ required_error: 'Выберите язык отчета.' }),
+  make: z.string().optional(),
+  model: z.string().optional(),
+  year: z.coerce.number().optional(),
+  vin: z.string().optional(),
+  mileage: z.coerce.number().optional(),
+  bodyCondition: z.string().optional(),
+  paintMeasurements: z.array(paintMeasurementSchema).optional(),
+  glassAndLighting: z.string().optional(),
+  interiorCondition: z.string().optional(),
+  tireCondition: z.string().optional(),
+  brakeCondition: z.string().optional(),
+  mainComponentsCondition: z.string().optional(),
+  documents: z.string().optional(),
+  identifiedIssues: z.string().optional(),
+  language: z.string(),
   avatarFile: z.any().optional(),
   photos: z.object({
     general: z.array(photoSchema).optional(),
@@ -146,22 +146,29 @@ export function InspectionForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-      const paintworkThickness = values.paintMeasurements
+      const paintworkThickness = (values.paintMeasurements || [])
           .filter(m => m.value.trim() !== '')
           .map(m => `${m.part}: ${m.value}`)
           .join('; ');
 
       // Create a clean payload for the AI model
       const reportPayload = {
-        ...values,
-        year: String(values.year),
-        paintworkThickness,
+        make: values.make || 'N/A',
+        model: values.model || 'N/A',
+        year: String(values.year) || 'N/A',
+        vin: values.vin || 'N/A',
+        mileage: values.mileage || 0,
+        bodyCondition: values.bodyCondition || 'N/A',
+        paintworkThickness: paintworkThickness || 'N/A',
+        glassAndLighting: values.glassAndLighting || 'N/A',
+        interiorCondition: values.interiorCondition || 'N/A',
+        tireCondition: values.tireCondition || 'N/A',
+        brakeCondition: values.brakeCondition || 'N/A',
+        mainComponentsCondition: values.mainComponentsCondition || 'N/A',
+        documents: values.documents || 'N/A',
+        identifiedIssues: values.identifiedIssues || 'N/A',
+        language: values.language || 'ru',
       };
-
-      // Remove fields that the AI model should not receive
-      delete (reportPayload as any).photos;
-      delete (reportPayload as any).avatarFile;
-
 
       const report = await generateReport(reportPayload);
 
@@ -194,12 +201,24 @@ export function InspectionForm() {
       const newInspection: Inspection = {
         id: uuidv4(),
         date: new Date().toISOString(),
-        ...values,
-        year: values.year,
-        paintMeasurements: values.paintMeasurements,
+        make: values.make || 'Unknown',
+        model: values.model || 'Unknown',
+        year: values.year || new Date().getFullYear(),
+        vin: values.vin || 'N/A',
+        mileage: values.mileage || 0,
+        bodyCondition: values.bodyCondition || 'N/A',
+        paintMeasurements: values.paintMeasurements || [],
+        glassAndLighting: values.glassAndLighting || 'N/A',
+        interiorCondition: values.interiorCondition || 'N/A',
+        tireCondition: values.tireCondition || 'N/A',
+        brakeCondition: values.brakeCondition || 'N/A',
+        mainComponentsCondition: values.mainComponentsCondition || 'N/A',
+        documents: values.documents || 'N/A',
+        identifiedIssues: values.identifiedIssues || 'N/A',
         photos: processedPhotos,
         avatarUrl,
         report: report,
+        language: values.language,
       };
 
       saveInspection(newInspection);
@@ -434,5 +453,7 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    
 
     
