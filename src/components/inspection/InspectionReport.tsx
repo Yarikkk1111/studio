@@ -115,7 +115,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       }
     } catch (err) {
       console.error("Error sharing:", err);
-      // Fallback to copying URL to clipboard if sharing fails, but not for AbortError
       if ((err as Error).name !== 'AbortError') {
         try {
           await navigator.clipboard.writeText(shareData.url);
