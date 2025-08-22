@@ -10,7 +10,11 @@ import { Upload, X, MessageSquare, Pencil } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 import { useLanguage } from '@/hooks/use-language';
 import type { DefectMark } from '@/lib/types';
-import { PhotoEditor } from './PhotoEditor';
+import dynamic from 'next/dynamic';
+
+const PhotoEditor = dynamic(() => import('./ClientPhotoComponents').then(mod => mod.PhotoEditorClient), {
+    ssr: false,
+});
 
 
 interface PhotoWithPreview extends File {

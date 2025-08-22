@@ -6,8 +6,78 @@ import { Stage, Layer, Image, Circle } from 'react-konva';
 import type Konva from 'konva';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import type { DefectMark } from '@/lib/types';
+import type { DefectMark, Photo } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
+
+export interface PhotoWithDefectsProps {
+  photo: Photo;
+  onClick: () => void;
+}
+
+export function PhotoWithDefectsClient({ photo, onClick }: PhotoWithDefectsProps) {
+    const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
+    const [img, setImg] = useState<HTMLImageElement | null>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const image = new window.Image();
+        image.src = photo.url;
+        image.onload = () => {
+            setImg(image);
+        };
+    }, [photo.url]);
+
+    useEffect(() => {
+        const handleResize = () => {
+            if (img && containerRef.current) {
+                const containerWidth = containerRef.current.offsetWidth;
+                if (containerWidth > 0) {
+                    const scale = containerWidth / img.width;
+                    setImageSize({ width: containerWidth, height: img.height * scale });
+                }
+            }
+        }
+        
+        handleResize();
+        window.addEventListener('resize', handleResize);
+        
+        const resizeObserver = new ResizeObserver(handleResize);
+        if (containerRef.current) {
+            resizeObserver.observe(containerRef.current);
+        }
+
+        return () => {
+            window.removeEventListener('resize', handleResize)
+            if (containerRef.current) {
+                resizeObserver.unobserve(containerRef.current);
+            }
+        }
+    }, [img]);
+
+    if (!img) return <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />;
+
+    return (
+        <div ref={containerRef} className="relative w-full" onClick={onClick}>
+            <Stage width={imageSize.width} height={imageSize.height}>
+                <Layer>
+                    <Image image={img} width={imageSize.width} height={imageSize.height} />
+                    {(photo.defects || []).map((defect, i) => (
+                        <Circle
+                            key={i}
+                            x={defect.x * imageSize.width}
+                            y={defect.y * imageSize.height}
+                            radius={defect.radius}
+                            fill="rgba(255,0,0,0.5)"
+                            stroke="red"
+                            strokeWidth={2}
+                        />
+                    ))}
+                </Layer>
+            </Stage>
+        </div>
+    );
+};
+
 
 export interface PhotoEditorProps {
   isOpen: boolean;
@@ -17,7 +87,7 @@ export interface PhotoEditorProps {
   onSave: (defects: DefectMark[]) => void;
 }
 
-export function PhotoEditor({ isOpen, onClose, imageUrl, initialDefects, onSave }: PhotoEditorProps) {
+export function PhotoEditorClient({ isOpen, onClose, imageUrl, initialDefects, onSave }: PhotoEditorProps) {
   const { t } = useLanguage();
   const [defects, setDefects] = useState<DefectMark[]>(initialDefects);
   const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
@@ -120,5 +190,3 @@ export function PhotoEditor({ isOpen, onClose, imageUrl, initialDefects, onSave 
     </Dialog>
   );
 }
-
-    

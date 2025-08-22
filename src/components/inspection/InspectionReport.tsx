@@ -26,7 +26,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
-import { PhotoWithDefects } from './PhotoWithDefects';
+import dynamic from 'next/dynamic';
+
+const PhotoWithDefects = dynamic(() => import('./ClientPhotoComponents').then(mod => mod.PhotoWithDefectsClient), {
+    ssr: false,
+    loading: () => <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />
+});
 
 interface InspectionReportProps {
   inspection: Inspection;
