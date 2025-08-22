@@ -32,7 +32,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   if (!inspection) {
     return null;
   }
-
+  
   const getBadgeVariant = (assessment?: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
     if (!assessment) return 'outline';
     const lowerCaseAssessment = assessment.toLowerCase();
@@ -115,7 +115,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       }
     } catch (err) {
       console.error("Error sharing:", err);
-      // Fallback to copying URL to clipboard if sharing fails, but not for AbortError
       if ((err as Error).name !== 'AbortError') {
         try {
           await navigator.clipboard.writeText(shareData.url);
@@ -279,7 +278,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         <Card className="print:border-none print:shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-primary" />{t('photos_label')}</CardTitle>
-          </Header>
+          </CardHeader>
           <CardContent>
              <Carousel className="w-full max-w-full no-print">
                 <CarouselContent>
