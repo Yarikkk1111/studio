@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
+import LZString from 'lz-string';
 
 
 interface InspectionReportProps {
@@ -89,53 +90,45 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   };
 
   const handleShare = async () => {
-    const reportData = inspection.report || {};
-    const textToShare = t('share_text', {
-      make: inspection.make,
-      model: inspection.model,
-      year: inspection.year,
-      vin: inspection.vin,
-      assessment: reportData.overallAssessment || 'N/A',
-      recommendations: reportData.recommendations || 'N/A'
-    });
+     try {
+        // We can't share local blob URLs, so we remove photos for sharing.
+        const shareableInspection = { ...inspection, photos: [], avatarUrl: '' };
+        const jsonString = JSON.stringify(shareableInspection);
+        const compressed = LZString.compressToEncodedURIComponent(jsonString);
+        
+        const url = new URL(window.location.origin);
+        url.pathname = '/shared-inspection';
+        url.searchParams.set('data', compressed);
 
-    const shareData = {
-      title: t('share_title', { make: inspection.make, model: inspection.model }),
-      text: textToShare,
-      url: window.location.href, // We keep the URL for native sharing which might use it
-    };
+        const shareData = {
+            title: t('share_title', { make: inspection.make, model: inspection.model }),
+            text: t('share_text', {
+                make: inspection.make,
+                model: inspection.model,
+                year: inspection.year,
+                vin: inspection.vin,
+                assessment: inspection.report.overallAssessment || 'N/A',
+                recommendations: inspection.report.recommendations || 'N/A'
+            }),
+            url: url.toString(),
+        };
 
-    try {
-      // Use native share API if available (common on mobile)
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else {
-        // Fallback for desktops: copy the detailed text to clipboard
-        await navigator.clipboard.writeText(textToShare);
-        toast({
-          title: t('share_copy_title'),
-          description: t('share_copy_desc_text'),
-        });
-      }
-    } catch (err) {
-      console.error("Error sharing:", err);
-       if ((err as Error).name !== 'AbortError') {
-        try {
-          // As a final fallback, try copying the text again.
-          await navigator.clipboard.writeText(textToShare);
-          toast({
-            title: t('share_copy_title'),
-            description: t('share_copy_desc_text'),
-          });
-        } catch (copyErr) {
-            console.error("Error copying to clipboard:", copyErr);
+        if (navigator.share) {
+            await navigator.share(shareData);
+        } else {
+            await navigator.clipboard.writeText(url.toString());
             toast({
-              variant: "destructive",
-              title: t('share_error_title'),
-              description: t('share_error_desc'),
+                title: t('share_copy_title'),
+                description: t('share_copy_desc_url'),
             });
         }
-       }
+    } catch (err) {
+        console.error("Error sharing:", err);
+        toast({
+            variant: "destructive",
+            title: t('share_error_title'),
+            description: t('share_error_desc'),
+        });
     }
   };
 
