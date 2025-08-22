@@ -7,6 +7,59 @@ import { notFound } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Inspection } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+
+const ReportSkeleton = () => (
+  <div className="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+      <div className="space-y-2">
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-6 w-32" />
+      </div>
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-10 w-24" />
+        <Skeleton className="h-10 w-24" />
+      </div>
+    </div>
+    <Separator />
+    <Card>
+      <CardHeader><Skeleton className="h-7 w-48" /></CardHeader>
+      <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="space-y-2"><Skeleton className="h-4 w-12" /><Skeleton className="h-5 w-24" /></div>
+        <div className="space-y-2"><Skeleton className="h-4 w-16" /><Skeleton className="h-5 w-20" /></div>
+        <div className="space-y-2"><Skeleton className="h-4 w-20" /><Skeleton className="h-5 w-24" /></div>
+        <div className="space-y-2"><Skeleton className="h-4 w-12" /><Skeleton className="h-5 w-20" /></div>
+      </CardContent>
+    </Card>
+     <Card>
+      <CardHeader><Skeleton className="h-7 w-56" /></CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex justify-between items-center"><Skeleton className="h-5 w-32" /> <Skeleton className="h-5 w-24" /></div>
+        <Skeleton className="h-20 w-full" />
+      </CardContent>
+    </Card>
+     <div className="grid md:grid-cols-2 gap-6">
+        <Card>
+            <CardHeader><Skeleton className="h-7 w-48" /></CardHeader>
+            <CardContent className="space-y-3">
+                <div className="flex justify-between items-center"><Skeleton className="h-5 w-24" /><Skeleton className="h-5 w-20" /></div>
+                <div className="flex justify-between items-center"><Skeleton className="h-5 w-20" /><Skeleton className="h-5 w-24" /></div>
+                <div className="flex justify-between items-center"><Skeleton className="h-5 w-16" /><Skeleton className="h-5 w-20" /></div>
+                <div className="flex justify-between items-center"><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-24" /></div>
+            </CardContent>
+        </Card>
+        <Card>
+             <CardHeader><Skeleton className="h-7 w-52" /></CardHeader>
+            <CardContent className="space-y-3">
+                 <div className="flex justify-between items-center"><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-24" /></div>
+                 <div className="flex justify-between items-center"><Skeleton className="h-5 w-24" /><Skeleton className="h-5 w-20" /></div>
+            </CardContent>
+        </Card>
+     </div>
+  </div>
+);
+
 
 export default function InspectionPage({ params }: { params: { id: string } }) {
   const [inspection, setInspection] = useState<Inspection | null>(null);
@@ -25,34 +78,7 @@ export default function InspectionPage({ params }: { params: { id: string } }) {
 
 
   if (loading) {
-    return (
-       <div className="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-                <div className="space-y-2">
-                    <Skeleton className="h-9 w-64" />
-                    <Skeleton className="h-6 w-24" />
-                </div>
-                <div className="flex items-center gap-2">
-                    <Skeleton className="h-10 w-24" />
-                    <Skeleton className="h-10 w-24" />
-                </div>
-            </div>
-             <Skeleton className="h-px w-full" />
-            <div className="space-y-4">
-                <Skeleton className="h-8 w-48" />
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Skeleton className="h-12 w-full" />
-                    <Skeleton className="h-12 w-full" />
-                    <Skeleton className="h-12 w-full" />
-                    <Skeleton className="h-12 w-full" />
-                </div>
-            </div>
-             <div className="space-y-4">
-                <Skeleton className="h-8 w-48" />
-                <Skeleton className="h-40 w-full" />
-            </div>
-       </div>
-    );
+    return <ReportSkeleton />;
   }
 
   if (!inspection) {
