@@ -489,7 +489,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
-
-    
