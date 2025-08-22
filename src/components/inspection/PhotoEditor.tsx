@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import type { DefectMark } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
 
-interface PhotoEditorProps {
+export interface PhotoEditorProps {
   isOpen: boolean;
   onClose: () => void;
   imageUrl: string;
@@ -23,17 +23,20 @@ export function PhotoEditor({ isOpen, onClose, imageUrl, initialDefects, onSave 
   const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
+  const [img, setImg] = useState<HTMLImageElement | null>(null);
+
 
   useEffect(() => {
     if (isOpen) {
-      const img = new window.Image();
-      img.src = imageUrl;
-      img.onload = () => {
-        if (containerRef.current) {
-          const containerWidth = containerRef.current.offsetWidth;
-          const scale = containerWidth / img.width;
-          setImageSize({ width: containerWidth, height: img.height * scale });
-        }
+      const image = new window.Image();
+      image.src = imageUrl;
+      image.onload = () => {
+          setImg(image);
+          if (containerRef.current) {
+              const containerWidth = containerRef.current.offsetWidth;
+              const scale = containerWidth / image.width;
+              setImageSize({ width: containerWidth, height: image.height * scale });
+          }
       };
       setDefects(initialDefects);
     }
@@ -43,7 +46,7 @@ export function PhotoEditor({ isOpen, onClose, imageUrl, initialDefects, onSave 
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
-    if (!pos) return;
+    if (!pos || !imageSize.width || !imageSize.height) return;
 
     setDefects([
       ...defects,
@@ -64,9 +67,6 @@ export function PhotoEditor({ isOpen, onClose, imageUrl, initialDefects, onSave 
     setDefects(defects.slice(0, -1));
   };
   
-  const imageElement = new window.Image();
-  imageElement.src = imageUrl;
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-3xl">
@@ -74,7 +74,7 @@ export function PhotoEditor({ isOpen, onClose, imageUrl, initialDefects, onSave 
           <DialogTitle>{t('photo_editor_title')}</DialogTitle>
         </DialogHeader>
         <div ref={containerRef} className="relative w-full" style={{ height: imageSize.height > 0 ? `${imageSize.height}px` : 'auto' }}>
-            {imageSize.width > 0 && (
+            {isOpen && img && imageSize.width > 0 && (
                 <Stage
                     ref={stageRef}
                     width={imageSize.width}
@@ -84,7 +84,7 @@ export function PhotoEditor({ isOpen, onClose, imageUrl, initialDefects, onSave 
                 >
                     <Layer>
                     <Image
-                        image={imageElement}
+                        image={img}
                         width={imageSize.width}
                         height={imageSize.height}
                     />
@@ -120,3 +120,5 @@ export function PhotoEditor({ isOpen, onClose, imageUrl, initialDefects, onSave 
     </Dialog>
   );
 }
+
+    

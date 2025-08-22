@@ -27,9 +27,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
+import type { PhotoWithDefectsProps } from './PhotoWithDefects';
 
-
-const PhotoWithDefects = dynamic(() => import('./ClientPhotoComponents').then(m => m.PhotoWithDefectsClient), {
+const PhotoWithDefects = dynamic<PhotoWithDefectsProps>(() => import('./PhotoWithDefects').then(m => m.PhotoWithDefects), {
     ssr: false,
     loading: () => <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />
 });
@@ -336,7 +336,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                                         <div className="p-1">
                                             <Card>
                                                 <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg cursor-pointer" onClick={() => openModal(photo)}>
-                                                    <PhotoWithDefects photo={photo} />
+                                                    <PhotoWithDefects photo={photo} onClick={() => openModal(photo)} />
                                                 </CardContent>
                                                 <div className="p-4 text-sm min-h-[64px]">
                                                     {photo.comment && (
@@ -405,3 +405,5 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
+
+    
