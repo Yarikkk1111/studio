@@ -10,6 +10,7 @@
     "cancel_button": "Abbrechen",
     "delete_button": "Löschen",
     "new_report_title": "Neuer Inspektionsbericht",
+    "report_title": "Inspektionsbericht",
     "new_report_desc": "Füllen Sie alle Felder aus, um einen detaillierten Bericht zu erstellen.",
     "main_info_title": "Grundlegende Fahrzeuginformationen",
     "make_label": "Marke",

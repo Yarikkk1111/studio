@@ -2,6 +2,7 @@
 'use client';
 
 import { InspectionForm } from "@/components/inspection/InspectionForm";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { useLanguage } from '@/hooks/use-language';
 
 export default function NewInspectionPage() {
@@ -9,10 +10,7 @@ export default function NewInspectionPage() {
 
   return (
     <div>
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold font-headline">{t('new_report_title')}</h1>
-        <p className="text-muted-foreground">{t('new_report_desc')}</p>
-      </div>
+      <PageHeader title={t('new_report_title')} subtitle={t('new_report_desc')} />
       <InspectionForm />
     </div>
   );

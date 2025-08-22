@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { useLanguage } from '@/hooks/use-language';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default function SettingsPage() {
   const [mounted, setMounted] = React.useState(false);
@@ -32,10 +33,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-8 max-w-2xl mx-auto">
-       <div className="text-center">
-        <h1 className="text-3xl font-bold font-headline">{t('settings_title')}</h1>
-        <p className="text-muted-foreground">{t('settings_subtitle')}</p>
-      </div>
+       <PageHeader title={t('settings_title')} subtitle={t('settings_subtitle')} />
       <Card>
         <CardHeader>
           <CardTitle>{t('settings_theme_title')}</CardTitle>
