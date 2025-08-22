@@ -22,6 +22,7 @@
     "interior_label": "Innenraum",
     "tires_label": "Reifen",
     "brakes_label": "Bremsen",
+    "suspension_label": "Aufhängung",
     "main_components_label": "Hauptkomponenten",
     "glass_and_lighting_label": "Glas und Beleuchtung",
     "documents_label": "Dokumente",
@@ -31,6 +32,7 @@
     "issues_and_photos_title": "Festgestellte Probleme und Fotos",
     "detailed_issues_label": "Detaillierte Beschreibung der Probleme",
     "photos_label": "Fotos",
+    "photo_upload_cta": "Klicken, um Fotos auszuwählen",
     "photo_comment_placeholder": "Kommentar...",
     "report_settings_title": "Berichtseinstellungen",
     "report_language_label": "Berichtssprache",
@@ -105,13 +107,18 @@
     "body_condition_label": "Allgemeiner Karosseriezustand",
     "paint_thickness_measurement_label": "Lackschichtdickenmessung (µm)",
     "components_condition_title": "Zustand der Komponenten",
-    "glass_docs_title": "Glas, Beleuchtung und Dokumente",
+    "glass_docs_title": "Weitere Prüfungen",
     "final_report_title": "Abschlussbericht",
     "summary_label": "Kurzzusammenfassung",
     "recommendations_label": "Empfehlungen",
     "overall_assessment_label": "Gesamtbewertung",
     "main_photo_label": "Hauptfoto des Autos",
-    "main_photo_upload_cta": "Klicken Sie, um ein Foto hochzuladen"
+    "main_photo_upload_cta": "Klicken Sie, um ein Foto hochzuladen",
+    "additional_checks_title": "Zusätzliche Überprüfungen",
+    "computer_diagnostics_label": "Computerdiagnose",
+    "computer_diagnostics_placeholder": "Geben Sie die Ergebnisse des OBD-II-Scans ein (Fehlercodes, falls vorhanden)",
+    "photo_editor_title": "Defekt auf Foto markieren",
+    "photo_editor_button": "Defekt markieren",
+    "photo_editor_undo": "Letzte rückgängig machen",
+    "photo_editor_save": "Speichern"
 }
-
-    

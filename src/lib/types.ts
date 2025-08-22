@@ -1,4 +1,10 @@
 
+export interface DefectMark {
+  x: number;
+  y: number;
+  radius: number;
+}
+
 export interface Photo {
   id: string;
   url: string;
@@ -6,6 +12,7 @@ export interface Photo {
   category: string;
   categoryLabel: string;
   'data-ai-hint'?: string;
+  defects?: DefectMark[];
 }
 
 export interface PaintMeasurement {
@@ -27,7 +34,9 @@ export interface Inspection {
   interiorCondition: string;
   tireCondition: string;
   brakeCondition: string;
+  suspensionCondition: string;
   mainComponentsCondition: string;
+  computerDiagnostics: string;
   documents: string; 
   identifiedIssues: string;
   photos: Photo[];
@@ -39,5 +48,3 @@ export interface Inspection {
   };
   language: string; 
 }
-
-    

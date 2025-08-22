@@ -5,9 +5,11 @@ import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Upload, X, MessageSquare } from 'lucide-react';
+import { Upload, X, MessageSquare, Pencil } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 import { useLanguage } from '@/hooks/use-language';
+import { PhotoEditor } from './PhotoEditor';
+import type { DefectMark } from '@/lib/types';
 
 interface PhotoWithPreview extends File {
   preview: string;
@@ -22,13 +24,13 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { t } = useLanguage();
 
-  // We derive the photos from the form state to keep it as the single source of truth.
   const formPhotos = form.watch(`photos.${category}`) || [];
   
   const [photos, setPhotos] = useState<PhotoWithPreview[]>([]);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [editingPhoto, setEditingPhoto] = useState<{ index: number; url: string; defects: DefectMark[] } | null>(null);
 
   useEffect(() => {
-    // This effect synchronizes the local preview state with the form state.
     const newPhotosWithPreview = (formPhotos as { file: File }[]).map(p => {
       if (p.file instanceof File && !('preview' in p.file)) {
         return Object.assign(p.file, {
@@ -36,14 +38,12 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
         });
       }
       return p.file as PhotoWithPreview;
-    }).filter(Boolean); // Filter out any potential undefined values
+    }).filter(Boolean); 
 
     setPhotos(newPhotosWithPreview);
 
-    // Clean up object URLs on component unmount or when photos change
     return () => {
       newPhotosWithPreview.forEach(file => {
-        // Check if it's our enhanced object before revoking
         if (file && typeof file.preview === 'string') {
           URL.revokeObjectURL(file.preview);
         }
@@ -56,7 +56,7 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
     if (event.target.files) {
       const filesArray = Array.from(event.target.files);
       const currentPhotos = form.getValues(`photos.${category}`) || [];
-      const newPhotosPayload = filesArray.map(file => ({ file, comment: '' }));
+      const newPhotosPayload = filesArray.map(file => ({ file, comment: '', defects: [] }));
       form.setValue(`photos.${category}`, [...currentPhotos, ...newPhotosPayload]);
     }
   };
@@ -76,6 +76,33 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
       }
   };
 
+  const openEditor = (index: number) => {
+    const photo = photos[index];
+    const formPhotoData = formPhotos[index];
+    if (photo && photo.preview) {
+        setEditingPhoto({
+            index,
+            url: photo.preview,
+            defects: formPhotoData.defects || []
+        });
+        setIsEditorOpen(true);
+    }
+  };
+
+  const handleSaveDefects = (defects: DefectMark[]) => {
+      if (editingPhoto !== null) {
+          const currentPhotos = form.getValues(`photos.${category}`) || [];
+          const updatedPhotos = [...currentPhotos];
+          if (updatedPhotos[editingPhoto.index]) {
+              updatedPhotos[editingPhoto.index].defects = defects;
+              form.setValue(`photos.${category}`, updatedPhotos);
+          }
+      }
+      setIsEditorOpen(false);
+      setEditingPhoto(null);
+  };
+
+
   return (
     <div className="space-y-4">
       <div 
@@ -83,7 +110,7 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
         onClick={() => fileInputRef.current?.click()}
       >
         <Upload className="h-12 w-12 text-muted-foreground" />
-        <p className="mt-4 text-sm text-muted-foreground">Нажмите для выбора фотографий</p>
+        <p className="mt-4 text-sm text-muted-foreground">{t('photo_upload_cta')}</p>
         <Input
           ref={fileInputRef}
           id={`photo-upload-${category}`}
@@ -105,10 +132,6 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
                   width={200}
                   height={200}
                   className="w-full h-32 object-cover"
-                  onLoad={() => {
-                    // This is to handle cases where the object URL might become invalid
-                    // e.g., on a fast refresh in development.
-                  }}
                 />
                 <div className="p-2 space-y-2">
                     <div className="relative">
@@ -121,6 +144,10 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
                         onChange={(e) => handleCommentChange(index, e.target.value)}
                       />
                     </div>
+                     <Button variant="outline" size="sm" className="w-full" onClick={() => openEditor(index)}>
+                        <Pencil className="mr-2 h-4 w-4" />
+                        {t('photo_editor_button')} ({formPhotos[index]?.defects?.length || 0})
+                     </Button>
                 </div>
               </CardContent>
               <Button
@@ -136,6 +163,15 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
           ))}
         </div>
       )}
+       {isEditorOpen && editingPhoto && (
+            <PhotoEditor
+                isOpen={isEditorOpen}
+                onClose={() => setIsEditorOpen(false)}
+                imageUrl={editingPhoto.url}
+                initialDefects={editingPhoto.defects}
+                onSave={handleSaveDefects}
+            />
+        )}
     </div>
   );
 }

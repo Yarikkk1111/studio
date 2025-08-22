@@ -1,14 +1,15 @@
 
 'use client';
 
-import type { Inspection, Photo } from '@/lib/types';
+import type { Inspection, Photo, DefectMark } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, Lightbulb } from 'lucide-react';
-import Image from 'next/image';
-import { useMemo } from 'react';
+import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, Lightbulb, HardDrive, Sprout } from 'lucide-react';
+import { Stage, Layer, Image as KonvaImage, Circle } from 'react-konva';
+import type Konva from 'konva';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import {
   Carousel,
   CarouselContent,
@@ -16,6 +17,12 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -28,6 +35,77 @@ import LZString from 'lz-string';
 interface InspectionReportProps {
   inspection: Inspection;
 }
+
+const PhotoWithDefects = ({ photo }: { photo: Photo }) => {
+    const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
+    const [img, setImg] = useState<HTMLImageElement | null>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    useEffect(() => {
+        const image = new window.Image();
+        image.src = photo.url;
+        image.onload = () => {
+            setImg(image);
+        };
+    }, [photo.url]);
+
+    useEffect(() => {
+        if (img && containerRef.current) {
+            const containerWidth = containerRef.current.offsetWidth;
+            if (containerWidth > 0) {
+                const scale = containerWidth / img.width;
+                setImageSize({ width: containerWidth, height: img.height * scale });
+            }
+        }
+    }, [img, photo]);
+    
+    // Fallback for resize observer
+    useEffect(() => {
+        const handleResize = () => {
+            if (img && containerRef.current) {
+                const containerWidth = containerRef.current.offsetWidth;
+                const scale = containerWidth / img.width;
+                setImageSize({ width: containerWidth, height: img.height * scale });
+            }
+        }
+        window.addEventListener('resize', handleResize);
+        handleResize();
+        return () => window.removeEventListener('resize', handleResize)
+    }, [img]);
+
+
+    if (!img) return <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />;
+
+    return (
+        <>
+            <div ref={containerRef} className="relative w-full cursor-pointer" onClick={() => setIsModalOpen(true)}>
+                <Stage width={imageSize.width} height={imageSize.height}>
+                    <Layer>
+                        <KonvaImage image={img} width={imageSize.width} height={imageSize.height} />
+                        {(photo.defects || []).map((defect, i) => (
+                            <Circle
+                                key={i}
+                                x={defect.x * imageSize.width}
+                                y={defect.y * imageSize.height}
+                                radius={defect.radius}
+                                fill="rgba(255,0,0,0.5)"
+                                stroke="red"
+                                strokeWidth={2}
+                            />
+                        ))}
+                    </Layer>
+                </Stage>
+            </div>
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                <DialogContent className="max-w-4xl p-2">
+                    <img src={photo.url} alt={photo.comment} className="max-h-[80vh] w-auto mx-auto"/>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+};
+
 
 export function InspectionReport({ inspection }: InspectionReportProps) {
   const { toast } = useToast();
@@ -109,12 +187,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
   const handleShare = async () => {
      try {
-        // Create a clean version of the inspection data for sharing
-        const shareableInspection = { 
-          ...inspection,
-          photos: inspection.photos.map(p => ({...p, url: p.url.startsWith('blob:') ? 'about:blank' : p.url})) 
-        };
-        const jsonString = JSON.stringify(shareableInspection);
+        const jsonString = JSON.stringify(inspection);
         const compressed = LZString.compressToEncodedURIComponent(jsonString);
         
         const url = new URL(window.location.origin);
@@ -145,7 +218,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         }
     } catch (err) {
         console.error("Error sharing:", err);
-        // It's possible the data is too large for a URL.
         toast({
             variant: "destructive",
             title: t('share_error_title'),
@@ -249,6 +321,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 <div className="flex justify-between items-center"><span>{t('interior_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition)} {inspection.interiorCondition || '-'}</span></div>
                 <div className="flex justify-between items-center"><span>{t('tires_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition)} {inspection.tireCondition || '-'}</span></div>
                 <div className="flex justify-between items-center"><span>{t('brakes_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition)} {inspection.brakeCondition || '-'}</span></div>
+                <div className="flex justify-between items-center"><span>{t('suspension_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.suspensionCondition)} {inspection.suspensionCondition || '-'}</span></div>
                 <div className="flex justify-between items-center"><span>{t('main_components_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.mainComponentsCondition)} {inspection.mainComponentsCondition || '-'}</span></div>
             </CardContent>
         </Card>
@@ -259,6 +332,10 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             <CardContent className="space-y-3 text-sm">
                 <div className="flex justify-between items-center"><span>{t('glass_and_lighting_label')}:</span> <span className="font-medium text-right">{inspection.glassAndLighting || '-'}</span></div>
                 <div className="flex justify-between items-center"><span>{t('documents_label')}:</span> <span className="font-medium text-right">{inspection.documents || '-'}</span></div>
+                 <div className="flex flex-col gap-2 pt-2 border-t mt-2">
+                    <span className="font-semibold">{t('computer_diagnostics_label')}:</span> 
+                    <p className="text-sm text-muted-foreground break-words">{inspection.computerDiagnostics || '-'}</p>
+                </div>
             </CardContent>
         </Card>
       </div>
@@ -319,14 +396,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                                         <div className="p-1">
                                             <Card>
                                                 <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
-                                                    <Image
-                                                        src={photo.url}
-                                                        alt={photo.comment || 'Inspection photo'}
-                                                        width={600}
-                                                        height={400}
-                                                        className="object-cover w-full h-full"
-                                                        data-ai-hint={photo['data-ai-hint']}
-                                                    />
+                                                    <PhotoWithDefects photo={photo} />
                                                 </CardContent>
                                                 <div className="p-4 text-sm min-h-[64px]">
                                                     {photo.comment && (
@@ -356,7 +426,26 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                         <div className="grid grid-cols-2 gap-4">
                             {groupedPhotos[catKey].photos.map((photo) => (
                                 <div key={photo.id} className="p-1 border rounded-lg break-inside-avoid">
-                                    <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover rounded-md" />
+                                     <div className="relative w-full">
+                                        <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover rounded-md" />
+                                        {(photo.defects || []).length > 0 && (
+                                            <div className="absolute inset-0">
+                                                {(photo.defects || []).map((defect, i) => (
+                                                    <div 
+                                                        key={i}
+                                                        className="absolute border-2 border-red-500 rounded-full"
+                                                        style={{
+                                                            left: `calc(${defect.x * 100}% - ${defect.radius}px)`,
+                                                            top: `calc(${defect.y * 100}% - ${defect.radius}px)`,
+                                                            width: `${defect.radius * 2}px`,
+                                                            height: `${defect.radius * 2}px`,
+                                                            backgroundColor: 'rgba(255,0,0,0.3)'
+                                                        }}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
+                                     </div>
                                     {photo.comment && <p className="mt-2 text-sm">{photo.comment}</p>}
                                 </div>
                             ))}
@@ -370,5 +459,3 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </div>
   );
 }
-
-    

@@ -2,7 +2,6 @@
 'use client';
 
 import type { Inspection } from './types';
-import { initialInspections } from './data';
 
 const STORAGE_KEY = 'carplusaudit_inspections';
 
@@ -16,13 +15,13 @@ export const getInspections = (): Inspection[] => {
     if (storedData) {
       return JSON.parse(storedData) as Inspection[];
     } else {
-      // If no data, initialize with default data and save it
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initialInspections));
-      return initialInspections;
+      // If no data, initialize with empty array
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      return [];
     }
   } catch (error) {
     console.error('Error reading from localStorage', error);
-    return initialInspections; // Return default data on error
+    return [];
   }
 };
 
@@ -59,5 +58,3 @@ export const deleteInspection = (id: string): void => {
     console.error('Error deleting from localStorage', error);
   }
 };
-
-    

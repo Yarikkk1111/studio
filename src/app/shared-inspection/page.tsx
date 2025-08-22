@@ -51,7 +51,6 @@ function SharedInspectionContent() {
         const decompressed = LZString.decompressFromEncodedURIComponent(data);
         if (decompressed) {
           const parsedData = JSON.parse(decompressed);
-          // Here we can add more validation if needed with Zod
           setInspection(parsedData as Inspection);
         } else {
            setError("Failed to decompress data. The link might be corrupted.");

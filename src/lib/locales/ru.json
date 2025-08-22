@@ -22,6 +22,7 @@
     "interior_label": "Салон",
     "tires_label": "Шины",
     "brakes_label": "Тормоза",
+    "suspension_label": "Подвеска",
     "main_components_label": "Основные узлы",
     "glass_and_lighting_label": "Стекла и освещение",
     "documents_label": "Документы",
@@ -31,6 +32,7 @@
     "issues_and_photos_title": "Обнаруженные проблемы и фото",
     "detailed_issues_label": "Детальное описание проблем",
     "photos_label": "Фотографии",
+    "photo_upload_cta": "Нажмите, чтобы выбрать фотографии",
     "photo_comment_placeholder": "Комментарий...",
     "report_settings_title": "Настройки отчета",
     "report_language_label": "Язык отчета",
@@ -105,13 +107,18 @@
     "body_condition_label": "Общее состояние кузова",
     "paint_thickness_measurement_label": "Измерение толщины ЛКП",
     "components_condition_title": "Состояние узлов",
-    "glass_docs_title": "Стекла, освещение и документы",
+    "glass_docs_title": "Прочие проверки",
     "final_report_title": "Итоговый отчет",
     "summary_label": "Краткое резюме",
     "recommendations_label": "Рекомендации",
     "overall_assessment_label": "Общая оценка",
     "main_photo_label": "Главное фото автомобиля",
-    "main_photo_upload_cta": "Нажмите, чтобы загрузить фото"
+    "main_photo_upload_cta": "Нажмите, чтобы загрузить фото",
+    "additional_checks_title": "Дополнительные проверки",
+    "computer_diagnostics_label": "Компьютерная диагностика",
+    "computer_diagnostics_placeholder": "Введите результаты сканирования OBD-II (коды ошибок, если есть)",
+    "photo_editor_title": "Отметить дефект на фото",
+    "photo_editor_button": "Указать дефект",
+    "photo_editor_undo": "Отменить последнее",
+    "photo_editor_save": "Сохранить"
 }
-
-    

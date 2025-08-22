@@ -24,7 +24,9 @@ const ReportInputSchema = z.object({
   interiorCondition: z.string().describe('The condition of the car interior.'),
   tireCondition: z.string().describe('The condition of the tires.'),
   brakeCondition: z.string().describe('The condition of the brakes.'),
+  suspensionCondition: z.string().describe('The condition of the suspension.'),
   mainComponentsCondition: z.string().describe('The condition of the main components of the car (engine, transmission).'),
+  computerDiagnostics: z.string().describe('The results of the computer diagnostics (OBD-II scan).'),
   documents: z.string().describe('The status and condition of the vehicle documents.'),
   identifiedIssues: z.string().describe('A detailed list of identified issues during the car inspection.'),
   language: z.string().describe('The language for the generated report (e.g., "de", "en", "ru").'),
@@ -63,7 +65,9 @@ const generateReportPrompt = ai.definePrompt({
   - Interior: {{interiorCondition}}
   - Tires: {{tireCondition}}
   - Brakes: {{brakeCondition}}
+  - Suspension: {{suspensionCondition}}
   - Main Components (Engine, Transmission): {{mainComponentsCondition}}
+  - Computer Diagnostics: {{computerDiagnostics}}
   - Documents: {{documents}}
 
   Identified Issues: {{identifiedIssues}}
@@ -99,5 +103,3 @@ const reportGeneratorFlow = ai.defineFlow(
 export async function generateReport(input: ReportInput): Promise<ReportOutput> {
   return reportGeneratorFlow(input);
 }
-
-    

@@ -22,6 +22,7 @@
     "interior_label": "Interior",
     "tires_label": "Tires",
     "brakes_label": "Brakes",
+    "suspension_label": "Suspension",
     "main_components_label": "Main Components",
     "glass_and_lighting_label": "Glass and Lighting",
     "documents_label": "Documents",
@@ -31,6 +32,7 @@
     "issues_and_photos_title": "Identified Issues and Photos",
     "detailed_issues_label": "Detailed Description of Issues",
     "photos_label": "Photos",
+    "photo_upload_cta": "Click to select photos",
     "photo_comment_placeholder": "Comment...",
     "report_settings_title": "Report Settings",
     "report_language_label": "Report Language",
@@ -105,13 +107,18 @@
     "body_condition_label": "Overall Body Condition",
     "paint_thickness_measurement_label": "Paint Thickness Measurement (µm)",
     "components_condition_title": "Component Condition",
-    "glass_docs_title": "Glass, Lighting & Documents",
+    "glass_docs_title": "Other Checks",
     "final_report_title": "Final Report",
     "summary_label": "Brief Summary",
     "recommendations_label": "Recommendations",
     "overall_assessment_label": "Overall Assessment",
     "main_photo_label": "Main Car Photo",
-    "main_photo_upload_cta": "Click to upload a photo"
+    "main_photo_upload_cta": "Click to upload a photo",
+    "additional_checks_title": "Additional Checks",
+    "computer_diagnostics_label": "Computer Diagnostics",
+    "computer_diagnostics_placeholder": "Enter OBD-II scan results (error codes, if any)",
+    "photo_editor_title": "Mark Defect on Photo",
+    "photo_editor_button": "Mark Defect",
+    "photo_editor_undo": "Undo Last",
+    "photo_editor_save": "Save"
 }
-
-    
