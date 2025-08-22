@@ -151,11 +151,19 @@ export function InspectionForm() {
           .map(m => `${m.part}: ${m.value}`)
           .join('; ');
 
-      const report = await generateReport({
+      // Create a clean payload for the AI model
+      const reportPayload = {
         ...values,
         year: String(values.year),
         paintworkThickness,
-      });
+      };
+
+      // Remove fields that the AI model should not receive
+      delete (reportPayload as any).photos;
+      delete (reportPayload as any).avatarFile;
+
+
+      const report = await generateReport(reportPayload);
 
       const allPhotosRaw = [
         ...(values.photos?.general || []),
@@ -426,3 +434,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    
