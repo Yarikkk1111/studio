@@ -96,23 +96,35 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   };
   
   const handleShare = async () => {
+    const shareText = t('share_text', { 
+        make: inspection.make, 
+        model: inspection.model, 
+        year: inspection.year, 
+        vin: inspection.vin, 
+        assessment: report.overallAssessment || '',
+        recommendations: report.recommendations || ''
+      });
+
     const shareData = {
       title: t('share_title', { make: inspection.make, model: inspection.model }),
-      text: t('share_text', { make: inspection.make, model: inspection.model, year: inspection.year, vin: inspection.vin, assessment: report.overallAssessment || '' }),
-      url: window.location.href,
+      text: shareText,
+      url: window.location.href, // Still provide URL for contexts that can use it (e.g. some native shares)
     };
+
     try {
         if (navigator.share) {
+            // Use Web Share API if available
             await navigator.share(shareData);
         } else {
-            await navigator.clipboard.writeText(shareData.url);
+            // Fallback to clipboard
+            await navigator.clipboard.writeText(shareText);
             toast({
                 title: t('share_copy_title'),
-                description: t('share_copy_desc'),
+                description: t('share_copy_desc_text'),
             });
         }
     } catch (err) {
-      console.error("Ошибка при попытке поделиться:", err);
+      console.error("Error sharing:", err);
       if ((err as Error).name !== 'AbortError') {
         toast({
             variant: "destructive",
