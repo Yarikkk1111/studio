@@ -29,6 +29,7 @@ export interface Inspection {
   identifiedIssues: string;
   photos: Photo[];
   avatarUrl?: string; // Avatar image for the car
+  avatarFile?: File; // Temporary file for upload
   report: {
     summary: string;
     overallAssessment: string;

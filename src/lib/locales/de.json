@@ -104,5 +104,7 @@
     "final_report_title": "Abschlussbericht",
     "summary_label": "Kurzzusammenfassung",
     "recommendations_label": "Empfehlungen",
-    "overall_assessment_label": "Gesamtbewertung"
+    "overall_assessment_label": "Gesamtbewertung",
+    "main_photo_label": "Hauptfoto des Autos",
+    "main_photo_upload_cta": "Klicken Sie, um ein Foto hochzuladen"
 }

@@ -104,5 +104,7 @@
     "final_report_title": "Итоговый отчет",
     "summary_label": "Краткое резюме",
     "recommendations_label": "Рекомендации",
-    "overall_assessment_label": "Общая оценка"
+    "overall_assessment_label": "Общая оценка",
+    "main_photo_label": "Главное фото автомобиля",
+    "main_photo_upload_cta": "Нажмите, чтобы загрузить фото"
 }

@@ -32,6 +32,7 @@ import type { Inspection, Photo } from '@/lib/types';
 import { saveInspection } from '@/lib/storage';
 import { useLanguage } from '@/hooks/use-language';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { AvatarUploader } from './AvatarUploader';
 
 const photoSchema = z.object({
   file: z.any().optional(),
@@ -60,6 +61,7 @@ const formSchema = z.object({
   documents: z.string().min(3, { message: 'Опишите состояние документов.' }),
   identifiedIssues: z.string().min(3, { message: 'Опишите найденные проблемы.' }),
   language: z.string({ required_error: 'Выберите язык отчета.' }),
+  avatarFile: z.any().optional(),
   photos: z.object({
     general: z.array(photoSchema).optional(),
     body: z.array(photoSchema).optional(),
@@ -122,6 +124,7 @@ export function InspectionForm() {
       documents: '',
       identifiedIssues: '',
       language: language,
+      avatarFile: null,
       photos: {
         general: [],
         body: [],
@@ -173,9 +176,12 @@ export function InspectionForm() {
           comment: p.comment || '',
         }));
       
-      const avatarUrl = (values.photos?.general && values.photos.general.length > 0 && values.photos.general[0].file)
-        ? URL.createObjectURL(values.photos.general[0].file)
-        : undefined;
+      let avatarUrl: string | undefined = undefined;
+      if (values.avatarFile) {
+        avatarUrl = URL.createObjectURL(values.avatarFile);
+      } else if (values.photos?.general && values.photos.general.length > 0 && values.photos.general[0].file) {
+        avatarUrl = URL.createObjectURL(values.photos.general[0].file);
+      }
 
       const newInspection: Inspection = {
         id: uuidv4(),
@@ -236,28 +242,45 @@ export function InspectionForm() {
           <CardHeader>
             <CardTitle>{t('main_info_title')}</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <FormField name="make" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>{t('make_label')}</FormLabel><FormControl><Input placeholder={t('make_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
-            )} />
-            <FormField name="model" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>{t('model_label')}</FormLabel><FormControl><Input placeholder={t('model_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
-            )} />
-            <FormField name="year" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>{t('year_label')}</FormLabel><FormControl><Input type="number" placeholder={t('year_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
-            )} />
-            <FormField name="vin" control={form.control} render={({ field }) => (
-              <FormItem className="md:col-span-2">
-                <FormLabel>{t('vin_label')}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t('vin_placeholder')} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-            <FormField name="mileage" control={form.control} render={({ field }) => (
-              <FormItem><FormLabel>{t('mileage_label')}</FormLabel><FormControl><Input type="number" placeholder={t('mileage_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
-            )} />
+          <CardContent className="space-y-6">
+             <FormField
+              control={form.control}
+              name="avatarFile"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('main_photo_label')}</FormLabel>
+                  <FormControl>
+                    <AvatarUploader
+                      onFileChange={(file) => field.onChange(file)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <FormField name="make" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>{t('make_label')}</FormLabel><FormControl><Input placeholder={t('make_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField name="model" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>{t('model_label')}</FormLabel><FormControl><Input placeholder={t('model_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField name="year" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>{t('year_label')}</FormLabel><FormControl><Input type="number" placeholder={t('year_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField name="vin" control={form.control} render={({ field }) => (
+                <FormItem className="md:col-span-2">
+                    <FormLabel>{t('vin_label')}</FormLabel>
+                    <FormControl>
+                    <Input placeholder={t('vin_placeholder')} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )} />
+                <FormField name="mileage" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>{t('mileage_label')}</FormLabel><FormControl><Input type="number" placeholder={t('mileage_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                )} />
+            </div>
           </CardContent>
         </Card>
 

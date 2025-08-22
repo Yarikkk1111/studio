@@ -104,5 +104,7 @@
     "final_report_title": "Final Report",
     "summary_label": "Brief Summary",
     "recommendations_label": "Recommendations",
-    "overall_assessment_label": "Overall Assessment"
+    "overall_assessment_label": "Overall Assessment",
+    "main_photo_label": "Main Car Photo",
+    "main_photo_upload_cta": "Click to upload a photo"
 }
