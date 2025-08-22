@@ -89,7 +89,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   };
 
   const handleShare = async () => {
-    const report = inspection.report || {};
+    const reportData = inspection.report || {};
     const shareData = {
       title: t('share_title', { make: inspection.make, model: inspection.model }),
       text: t('share_text', {
@@ -97,8 +97,8 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         model: inspection.model,
         year: inspection.year,
         vin: inspection.vin,
-        assessment: report.overallAssessment || 'N/A',
-        recommendations: report.recommendations || 'N/A'
+        assessment: reportData.overallAssessment || 'N/A',
+        recommendations: reportData.recommendations || 'N/A'
       }),
       url: window.location.href,
     };
