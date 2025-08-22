@@ -11,10 +11,8 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useLanguage } from '@/hooks/use-language';
 import type { DefectMark } from '@/lib/types';
 import dynamic from 'next/dynamic';
-import type { PhotoEditorProps } from './PhotoEditor';
+import { PhotoEditor } from './PhotoEditor';
 
-
-const PhotoEditor = dynamic(() => import('./PhotoEditor').then(m => m.PhotoEditor), { ssr: false });
 
 interface PhotoWithPreview extends File {
   preview: string;
