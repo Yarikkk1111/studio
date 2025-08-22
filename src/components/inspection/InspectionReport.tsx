@@ -103,34 +103,41 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         vin: inspection.vin, 
         assessment: report.overallAssessment || '',
         recommendations: report.recommendations || ''
-      });
+    });
 
     const shareData = {
       title: t('share_title', { make: inspection.make, model: inspection.model }),
       text: shareText,
-      url: window.location.href, // Still provide URL for contexts that can use it (e.g. some native shares)
+      url: window.location.href,
     };
 
     try {
         if (navigator.share) {
-            // Use Web Share API if available
             await navigator.share(shareData);
         } else {
-            // Fallback to clipboard
-            await navigator.clipboard.writeText(shareText);
+            await navigator.clipboard.writeText(shareData.url);
             toast({
                 title: t('share_copy_title'),
-                description: t('share_copy_desc_text'),
+                description: t('share_copy_desc_url'),
             });
         }
     } catch (err) {
       console.error("Error sharing:", err);
       if ((err as Error).name !== 'AbortError') {
-        toast({
-            variant: "destructive",
-            title: t('share_error_title'),
-            description: t('share_error_desc'),
-        });
+         try {
+            await navigator.clipboard.writeText(shareText);
+            toast({
+                title: t('share_copy_title'),
+                description: t('share_copy_desc_text'),
+            });
+        } catch (copyErr) {
+            console.error("Error copying to clipboard:", copyErr);
+            toast({
+                variant: "destructive",
+                title: t('share_error_title'),
+                description: t('share_error_desc'),
+            });
+        }
       }
     }
   };
@@ -166,6 +173,10 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             <div>
                 <p className="text-muted-foreground">{t('inspection_date_label')}</p>
                 <p className="font-medium">{inspection.date ? new Date(inspection.date).toLocaleDateString(locale) : '-'}</p>
+            </div>
+             <div>
+                <p className="text-muted-foreground">{t('report_language_label')}</p>
+                <p className="font-medium uppercase">{inspection.language || '-'}</p>
             </div>
         </CardContent>
       </Card>
@@ -268,7 +279,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         <Card className="print:border-none print:shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-primary" />{t('photos_label')}</CardTitle>
-          </CardHeader>
+          </Header>
           <CardContent>
              <Carousel className="w-full max-w-full no-print">
                 <CarouselContent>

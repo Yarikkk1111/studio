@@ -99,5 +99,3 @@ const reportGeneratorFlow = ai.defineFlow(
 export async function generateReport(input: ReportInput): Promise<ReportOutput> {
   return reportGeneratorFlow(input);
 }
-
-    
