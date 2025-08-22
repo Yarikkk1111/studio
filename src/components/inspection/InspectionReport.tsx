@@ -29,7 +29,7 @@ import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
 import type { PhotoWithDefectsProps } from './PhotoWithDefects';
 
-const PhotoWithDefects = dynamic<PhotoWithDefectsProps>(() => import('./PhotoWithDefects').then(m => m.PhotoWithDefects), {
+const PhotoWithDefects = dynamic(() => import('./PhotoWithDefects').then(m => m.PhotoWithDefects), {
     ssr: false,
     loading: () => <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />
 });
@@ -399,7 +399,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </div>
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-4xl p-2">
-            {modalImage && <img src={modalImage.url} alt={modalImage.comment} className="max-h-[80vh] w-auto mx-auto"/>}
+            {modalImage && <img src={modalImage.url} alt={modalImage.comment || ''} className="max-h-[80vh] w-auto mx-auto"/>}
         </DialogContent>
     </Dialog>
     </>

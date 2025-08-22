@@ -14,7 +14,7 @@ import dynamic from 'next/dynamic';
 import type { PhotoEditorProps } from './PhotoEditor';
 
 
-const PhotoEditor = dynamic<PhotoEditorProps>(() => import('./PhotoEditor').then(m => m.PhotoEditor), { ssr: false });
+const PhotoEditor = dynamic(() => import('./PhotoEditor').then(m => m.PhotoEditor), { ssr: false });
 
 interface PhotoWithPreview extends File {
   preview: string;
