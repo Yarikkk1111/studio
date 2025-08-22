@@ -26,7 +26,7 @@ export const LanguageContext = createContext<LanguageContextType | undefined>(un
 
 // Create the provider component
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState('ru'); // Default language
+  const [language, setLanguageState] = useState('de'); // Default language
 
   useEffect(() => {
     const storedLang = localStorage.getItem('language');
@@ -35,8 +35,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       i18n.locale(storedLang);
       document.documentElement.lang = storedLang;
     } else {
-        i18n.locale('ru');
-        document.documentElement.lang = 'ru';
+        i18n.locale('de');
+        document.documentElement.lang = 'de';
     }
   }, []);
 

@@ -198,7 +198,7 @@ export function InspectionForm() {
         computerDiagnostics: values.computerDiagnostics || 'N/A',
         documents: values.documents || 'N/A',
         identifiedIssues: values.identifiedIssues || 'N/A',
-        language: values.language || 'ru',
+        language: values.language || 'de',
       };
 
       const report = await generateReport(reportPayload);
@@ -249,7 +249,7 @@ export function InspectionForm() {
         photos: processedPhotos,
         avatarUrl,
         report: report,
-        language: values.language || 'ru',
+        language: values.language || 'de',
       };
 
       saveInspection(newInspection);

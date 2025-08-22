@@ -25,6 +25,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+        config.externals.push('canvas', 'konva', 'react-konva');
+    }
+    return config;
+  }
 };
 
 export default withPWA(nextConfig);
