@@ -113,5 +113,11 @@
     "photo_editor_title": "Отметить дефект на фото",
     "photo_editor_button": "Указать дефект",
     "photo_editor_undo": "Отменить последнее",
-    "photo_editor_save": "Сохранить"
+    "photo_editor_save": "Сохранить",
+    "legend_title": "Легенда",
+    "legend_original": "Заводской окрас",
+    "legend_repaint": "Вторичный окрас",
+    "legend_filler": "Шпатлевка"
 }
+
+    

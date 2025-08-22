@@ -98,7 +98,7 @@
     "inspection_date_label": "Inspection Date",
     "body_check_title": "Detailed Body Check",
     "body_condition_label": "Overall Body Condition",
-    "paint_thickness_measurement_label": "Paint Thickness Measurement (µm)",
+    "paint_thickness_measurement_label": "Paint Thickness Measurement",
     "components_condition_title": "Component Condition",
     "glass_docs_title": "Other Checks",
     "final_report_title": "Final Report",
@@ -113,5 +113,11 @@
     "photo_editor_title": "Mark Defect on Photo",
     "photo_editor_button": "Mark Defect",
     "photo_editor_undo": "Undo Last",
-    "photo_editor_save": "Save"
+    "photo_editor_save": "Save",
+    "legend_title": "Legend",
+    "legend_original": "Original Paint",
+    "legend_repaint": "Repainted",
+    "legend_filler": "Filler"
 }
+
+    

@@ -27,6 +27,7 @@ import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
 import dynamic from 'next/dynamic';
+import { PaintScheme } from './PaintScheme';
 
 const PhotoWithDefects = dynamic(() => import('./ClientPhotoComponents').then(mod => mod.PhotoWithDefectsClient), {
     ssr: false,
@@ -103,19 +104,17 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   };
   
   const getPaintThicknessIndicator = (valueStr?: string) => {
-      if (!valueStr) return null;
-      const value = parseInt(valueStr, 10);
-      if (isNaN(value) || value < 0) return null;
-      
-      let colorClass = '';
-      if (value <= 150) {
-        colorClass = 'bg-green-500';
-      } else if (value <= 250) {
-        colorClass = 'bg-yellow-500';
-      } else {
-        colorClass = 'bg-red-500';
-      }
-      return <span className={cn("inline-block w-3 h-3 rounded-full", colorClass)} />;
+    if (!valueStr) return { icon: null, color: '' };
+    const value = parseInt(valueStr, 10);
+    if (isNaN(value) || value < 0) return { icon: null, color: '' };
+
+    if (value <= 150) {
+      return { icon: <CheckCircle className="h-4 w-4 text-green-500" />, color: 'text-green-500' };
+    } else if (value <= 250) {
+      return { icon: <AlertTriangle className="h-4 w-4 text-yellow-500" />, color: 'text-yellow-500' };
+    } else {
+      return { icon: <AlertTriangle className="h-4 w-4 text-red-500" />, color: 'text-red-500' };
+    }
   };
 
   const handlePrint = () => {
@@ -222,29 +221,55 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
               </span>
             </div>
             {paintMeasurements.filter(m => m.value && m.value.trim() !== '').length > 0 && (
-              <div>
-                <h4 className="font-medium mb-2 mt-4">{t('paint_thickness_measurement_label')}:</h4>
-                <Table>
-                  <TableHeader>
-                      <TableRow>
-                          <TableHead className="w-[50%]">{t('part_header')}</TableHead>
-                          <TableHead className="text-right">{t('thickness_header')}</TableHead>
-                      </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                      {paintMeasurements.filter(m => m.value && m.value.trim() !== '').map((m) => (
-                          <TableRow key={m.part}>
-                              <TableCell>{m.part}</TableCell>
-                              <TableCell className="text-right">
-                                <div className="flex items-center justify-end gap-2">
-                                  {getPaintThicknessIndicator(m.value)}
-                                  <span>{m.value} µm</span>
-                                </div>
-                              </TableCell>
+              <div className="pt-4 mt-4 border-t">
+                <h3 className="font-semibold mb-4 text-lg">{t('paint_thickness_measurement_label')}</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                  <div className='flex justify-center items-center'>
+                     <PaintScheme measurements={paintMeasurements} />
+                  </div>
+                  <div>
+                    <Table>
+                      <TableHeader>
+                          <TableRow>
+                              <TableHead className="w-[60%]">{t('part_header')}</TableHead>
+                              <TableHead className="text-right">{t('thickness_header')}</TableHead>
                           </TableRow>
-                      ))}
-                  </TableBody>
-                </Table>
+                      </TableHeader>
+                      <TableBody>
+                          {paintMeasurements.filter(m => m.value && m.value.trim() !== '').map((m, index) => {
+                            const indicator = getPaintThicknessIndicator(m.value);
+                            return(
+                              <TableRow key={index}>
+                                  <TableCell>{t(`part_${m.part.toLowerCase().replace(/\s+/g, '_')}`, m.part)}</TableCell>
+                                  <TableCell className="text-right">
+                                    <div className={cn("flex items-center justify-end gap-2 font-medium", indicator.color)}>
+                                      <span>{m.value} µm</span>
+                                      {indicator.icon}
+                                    </div>
+                                  </TableCell>
+                              </TableRow>
+                          )})}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+                 <div className="mt-6 border-t pt-4">
+                    <h4 className="font-semibold mb-2">{t('legend_title')}</h4>
+                    <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-2">
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                            <span>{t('legend_original')} (до 150 µm)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                            <span>{t('legend_repaint')} (151-250 µm)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <AlertTriangle className="h-4 w-4 text-red-500" />
+                             <span>{t('legend_filler')} (&gt; 250 µm)</span>
+                        </div>
+                    </div>
+                </div>
               </div>
             )}
         </CardContent>
@@ -403,3 +428,5 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
+
+    

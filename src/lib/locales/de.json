@@ -98,7 +98,7 @@
     "inspection_date_label": "Inspektionsdatum",
     "body_check_title": "Detaillierte Karosserieprüfung",
     "body_condition_label": "Allgemeiner Karosseriezustand",
-    "paint_thickness_measurement_label": "Lackschichtdickenmessung (µm)",
+    "paint_thickness_measurement_label": "Lackschichtdickenmessung",
     "components_condition_title": "Zustand der Komponenten",
     "glass_docs_title": "Weitere Prüfungen",
     "final_report_title": "Abschlussbericht",
@@ -113,5 +113,11 @@
     "photo_editor_title": "Defekt auf Foto markieren",
     "photo_editor_button": "Defekt markieren",
     "photo_editor_undo": "Letzte rückgängig machen",
-    "photo_editor_save": "Speichern"
+    "photo_editor_save": "Speichern",
+    "legend_title": "Legende",
+    "legend_original": "Originallack",
+    "legend_repaint": "Zweite Lackschicht",
+    "legend_filler": "Spachtel"
 }
+
+    
