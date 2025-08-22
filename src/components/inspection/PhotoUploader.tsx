@@ -181,5 +181,3 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
     </div>
   );
 }
-
-    
