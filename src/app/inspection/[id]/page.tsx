@@ -3,7 +3,7 @@
 
 import { InspectionReport } from "@/components/inspection/InspectionReport";
 import { getInspectionById } from "@/lib/storage";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Inspection } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -61,14 +61,14 @@ const ReportSkeleton = () => (
 );
 
 
-export default function InspectionPage({ params }: { params: { id: string } }) {
+export default function InspectionPage() {
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [loading, setLoading] = useState(true);
-  const id = params.id;
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   useEffect(() => {
-    // Check if the component is mounted on the client to safely access localStorage
-    if (typeof window !== 'undefined') {
+    if (id) {
       const foundInspection = getInspectionById(id);
       if (foundInspection) {
         setInspection(foundInspection);
@@ -83,7 +83,6 @@ export default function InspectionPage({ params }: { params: { id: string } }) {
   }
 
   if (!inspection) {
-    // If loading is finished and there's still no inspection, then it's a 404
     return notFound();
   }
 
