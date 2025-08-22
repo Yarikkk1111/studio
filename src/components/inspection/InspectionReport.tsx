@@ -109,7 +109,11 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
   const handleShare = async () => {
      try {
-        const shareableInspection = { ...inspection };
+        // Create a clean version of the inspection data for sharing
+        const shareableInspection = { 
+          ...inspection,
+          photos: inspection.photos.map(p => ({...p, url: p.url.startsWith('blob:') ? 'about:blank' : p.url})) 
+        };
         const jsonString = JSON.stringify(shareableInspection);
         const compressed = LZString.compressToEncodedURIComponent(jsonString);
         
@@ -122,7 +126,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             text: t('share_text', {
                 make: inspection.make,
                 model: inspection.model,
-                year: inspection.year,
+                year: inspection.year.toString(),
                 vin: inspection.vin,
                 assessment: inspection.report.overallAssessment || 'N/A',
                 recommendations: inspection.report.recommendations || 'N/A'
@@ -141,6 +145,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         }
     } catch (err) {
         console.error("Error sharing:", err);
+        // It's possible the data is too large for a URL.
         toast({
             variant: "destructive",
             title: t('share_error_title'),
@@ -161,7 +166,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
         <div>
           <h1 className="text-3xl font-bold font-headline">{inspection.make || ''} {inspection.model || ''}</h1>
-          <p className="text-muted-foreground">{t('year_suffix', { year: inspection.year || 'N/A' })}</p>
+          <p className="text-muted-foreground">{t('year_suffix', { year: inspection.year?.toString() || 'N/A' })}</p>
         </div>
         <div className="flex items-center gap-2 no-print">
           <Button variant="outline" onClick={handleShare}><Share2 className="mr-2 h-4 w-4" />{t('share_button')}</Button>
@@ -206,7 +211,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 {getConditionIcon(inspection.bodyCondition)} {inspection.bodyCondition || '-'}
               </span>
             </div>
-            {paintMeasurements.length > 0 && (
+            {paintMeasurements.filter(m => m.value && m.value.trim() !== '').length > 0 && (
               <div>
                 <h4 className="font-medium mb-2 mt-4">{t('paint_thickness_measurement_label')}:</h4>
                 <Table>
@@ -267,7 +272,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                     <h3 className="font-semibold mb-2">{t('detailed_issues_label')}:</h3>
                     <p className="text-sm text-muted-foreground break-words">{inspection.identifiedIssues || '-'}</p>
                 </div>
-                {report && <>
+                {report && Object.keys(report).length > 0 && <>
                   <Separator />
                   <div>
                       <h3 className="font-semibold mb-2">{t('summary_label')}:</h3>
@@ -307,7 +312,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                 </ScrollArea>
                 {Object.keys(groupedPhotos).map(catKey => (
                     <TabsContent key={catKey} value={catKey} className="mt-4">
-                        <Carousel className="w-full max-w-full">
+                        <Carousel className="w-full max-w-full" opts={{ loop: groupedPhotos[catKey].photos.length > 1 }}>
                             <CarouselContent>
                                 {groupedPhotos[catKey].photos.map((photo) => (
                                     <CarouselItem key={photo.id} className="md:basis-1/2 lg:basis-1/3">
@@ -324,17 +329,19 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                                                     />
                                                 </CardContent>
                                                 <div className="p-4 text-sm min-h-[64px]">
-                                                    <p className="flex items-start gap-2 text-muted-foreground">
-                                                        <MessageSquare className="h-4 w-4 mt-1 shrink-0" />
-                                                        <span className="break-words">{photo.comment || ''}</span>
-                                                    </p>
+                                                    {photo.comment && (
+                                                      <p className="flex items-start gap-2 text-muted-foreground">
+                                                          <MessageSquare className="h-4 w-4 mt-0.5 shrink-0" />
+                                                          <span className="break-words">{photo.comment}</span>
+                                                      </p>
+                                                    )}
                                                 </div>
                                             </Card>
                                         </div>
                                     </CarouselItem>
                                 ))}
                             </CarouselContent>
-                             {groupedPhotos[catKey].photos.length > 3 && <>
+                             {groupedPhotos[catKey].photos.length > 1 && <>
                                 <CarouselPrevious />
                                 <CarouselNext />
                              </>}
@@ -342,15 +349,15 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                     </TabsContent>
                 ))}
              </Tabs>
-             <div className="print-only">
+             <div className="print-only hidden">
                 {Object.keys(groupedPhotos).map(catKey => (
-                    <div key={`print-${catKey}`} className="mb-6">
+                    <div key={`print-${catKey}`} className="mb-6 break-inside-avoid">
                         <h3 className="font-bold text-lg mb-2 border-b pb-2">{groupedPhotos[catKey].label}</h3>
                         <div className="grid grid-cols-2 gap-4">
                             {groupedPhotos[catKey].photos.map((photo) => (
                                 <div key={photo.id} className="p-1 border rounded-lg break-inside-avoid">
                                     <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover rounded-md" />
-                                    <p className="mt-2 text-sm">{photo.comment || ''}</p>
+                                    {photo.comment && <p className="mt-2 text-sm">{photo.comment}</p>}
                                 </div>
                             ))}
                         </div>
@@ -363,3 +370,5 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </div>
   );
 }
+
+    

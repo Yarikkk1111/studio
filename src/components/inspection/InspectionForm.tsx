@@ -35,9 +35,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { AvatarUploader } from './AvatarUploader';
 
 const photoSchema = z.object({
-  file: z.any().optional(),
+  file: z.any().refine(file => file instanceof File, "File is required.").optional(),
   comment: z.string().optional(),
-  url: z.string().optional(),
 });
 
 const paintMeasurementSchema = z.object({
@@ -120,7 +119,7 @@ export function InspectionForm() {
     { value: 'brakes', label: t('brakes_label') },
     { value: 'suspension', label: t('photo_cat_suspension') },
     { value: 'documents', label: t('documents_label') },
-  ];
+  ] as const;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -158,7 +157,7 @@ export function InspectionForm() {
     setIsSubmitting(true);
     try {
       const paintworkThickness = (values.paintMeasurements || [])
-          .filter(m => m.value.trim() !== '')
+          .filter(m => m.value && m.value.trim() !== '')
           .map(m => `${m.part}: ${m.value}`)
           .join('; ');
 
@@ -184,12 +183,12 @@ export function InspectionForm() {
 
       const processedPhotos: Photo[] = [];
       photoCategories.forEach(cat => {
-        const categoryPhotos = values.photos?.[cat.value as keyof typeof values.photos] || [];
+        const categoryPhotos = values.photos?.[cat.value] || [];
         categoryPhotos.forEach(p => {
           if (p.file) {
             processedPhotos.push({
               id: `photo-${uuidv4()}`,
-              url: URL.createObjectURL(p.file),
+              url: URL.createObjectURL(p.file), // This will be revoked later.
               comment: p.comment || '',
               category: cat.value,
               categoryLabel: cat.label,
@@ -199,9 +198,10 @@ export function InspectionForm() {
       });
       
       let avatarUrl: string | undefined = undefined;
-      if (values.avatarFile) {
+      if (values.avatarFile && values.avatarFile instanceof File) {
         avatarUrl = URL.createObjectURL(values.avatarFile);
       } else if (values.photos?.general && values.photos.general.length > 0 && values.photos.general[0].file) {
+        // Fallback to the first general photo if no separate avatar is uploaded
         avatarUrl = URL.createObjectURL(values.photos.general[0].file);
       }
 
@@ -352,7 +352,7 @@ export function InspectionForm() {
                                           render={({ field }) => (
                                               <FormItem>
                                                   <FormControl>
-                                                      <Input placeholder="e.g. 110" {...field} />
+                                                      <Input placeholder="e.g. 110 µm" {...field} />
                                                   </FormControl>
                                                   <FormMessage />
                                               </FormItem>
@@ -392,7 +392,7 @@ export function InspectionForm() {
                   <TabsContent key={cat.value} value={cat.value} className="mt-4">
                     <PhotoUploader 
                       form={form} 
-                      category={cat.value as 'general' | 'body' | 'interior' | 'tires' | 'engine' | 'brakes' | 'suspension' | 'documents'} 
+                      category={cat.value} 
                     />
                   </TabsContent>
                 ))}
@@ -414,7 +414,7 @@ export function InspectionForm() {
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={t('report_language_placeholder')} />
-                      </SelectTrigger>
+                      </Trigger>
                     </FormControl>
                     <SelectContent>
                       {languageOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
@@ -449,3 +449,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    

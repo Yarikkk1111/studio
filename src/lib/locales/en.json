@@ -27,7 +27,7 @@
     "documents_label": "Documents",
     "paint_thickness_title": "Paint Thickness Measurement",
     "part_header": "Part",
-    "thickness_header": "Thickness (micron)",
+    "thickness_header": "Thickness (µm)",
     "issues_and_photos_title": "Identified Issues and Photos",
     "detailed_issues_label": "Detailed Description of Issues",
     "photos_label": "Photos",
@@ -74,6 +74,11 @@
     "photo_cat_general": "General",
     "photo_cat_engine": "Engine",
     "photo_cat_suspension": "Suspension",
+    "photo_cat_body": "Body",
+    "photo_cat_interior": "Interior",
+    "photo_cat_tires": "Tires",
+    "photo_cat_brakes": "Brakes",
+    "photo_cat_documents": "Documents",
     "make_placeholder": "e.g. Volkswagen",
     "model_placeholder": "e.g. Golf",
     "year_placeholder": "e.g. 2018",
@@ -93,12 +98,12 @@
     "share_copy_desc_url": "Link to the report copied to clipboard.",
     "share_copy_desc_text": "The report text has been copied to the clipboard.",
     "share_error_title": "Error",
-    "share_error_desc": "Could not share the report.",
+    "share_error_desc": "Could not share the report. There might be too much data in the report.",
     "year_suffix": "{year}",
     "inspection_date_label": "Inspection Date",
     "body_check_title": "Detailed Body Check",
     "body_condition_label": "Overall Body Condition",
-    "paint_thickness_measurement_label": "Paint Thickness Measurement (micron)",
+    "paint_thickness_measurement_label": "Paint Thickness Measurement (µm)",
     "components_condition_title": "Component Condition",
     "glass_docs_title": "Glass, Lighting & Documents",
     "final_report_title": "Final Report",
@@ -108,3 +113,5 @@
     "main_photo_label": "Main Car Photo",
     "main_photo_upload_cta": "Click to upload a photo"
 }
+
+    

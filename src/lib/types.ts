@@ -1,3 +1,4 @@
+
 export interface Photo {
   id: string;
   url: string;
@@ -31,7 +32,6 @@ export interface Inspection {
   identifiedIssues: string;
   photos: Photo[];
   avatarUrl?: string; // Avatar image for the car
-  avatarFile?: File; // Temporary file for upload
   report: {
     summary: string;
     overallAssessment: string;
@@ -39,3 +39,5 @@ export interface Inspection {
   };
   language: string; 
 }
+
+    

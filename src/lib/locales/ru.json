@@ -27,7 +27,7 @@
     "documents_label": "Документы",
     "paint_thickness_title": "Измерение толщины ЛКП",
     "part_header": "Деталь",
-    "thickness_header": "Толщина (микрон)",
+    "thickness_header": "Толщина (мкм)",
     "issues_and_photos_title": "Обнаруженные проблемы и фото",
     "detailed_issues_label": "Детальное описание проблем",
     "photos_label": "Фотографии",
@@ -74,6 +74,11 @@
     "photo_cat_general": "Общее",
     "photo_cat_engine": "Двигатель",
     "photo_cat_suspension": "Подвеска",
+    "photo_cat_body": "Кузов",
+    "photo_cat_interior": "Салон",
+    "photo_cat_tires": "Шины",
+    "photo_cat_brakes": "Тормоза",
+    "photo_cat_documents": "Документы",
     "make_placeholder": "Напр. Volkswagen",
     "model_placeholder": "Напр. Golf",
     "year_placeholder": "Напр. 2018",
@@ -93,12 +98,12 @@
     "share_copy_desc_url": "Ссылка на отчет скопирована в буфер обмена.",
     "share_copy_desc_text": "Текст отчета скопирован в буфер обмена.",
     "share_error_title": "Ошибка",
-    "share_error_desc": "Не удалось поделиться отчетом.",
+    "share_error_desc": "Не удалось поделиться отчетом. Возможно, в отчете слишком много данных.",
     "year_suffix": "{year} г.в.",
     "inspection_date_label": "Дата осмотра",
     "body_check_title": "Детальная проверка кузова",
     "body_condition_label": "Общее состояние кузова",
-    "paint_thickness_measurement_label": "Измерение толщины ЛКП (микрон)",
+    "paint_thickness_measurement_label": "Измерение толщины ЛКП",
     "components_condition_title": "Состояние узлов",
     "glass_docs_title": "Стекла, освещение и документы",
     "final_report_title": "Итоговый отчет",
@@ -108,3 +113,5 @@
     "main_photo_label": "Главное фото автомобиля",
     "main_photo_upload_cta": "Нажмите, чтобы загрузить фото"
 }
+
+    
