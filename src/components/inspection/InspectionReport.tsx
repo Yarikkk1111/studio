@@ -107,7 +107,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(shareData.url);
         toast({
           title: t('share_copy_title'),
           description: t('share_copy_desc_url'),
@@ -115,9 +115,10 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       }
     } catch (err) {
       console.error("Error sharing:", err);
+      // Fallback to clipboard copy if native share fails, except for AbortError
       if ((err as Error).name !== 'AbortError') {
         try {
-          await navigator.clipboard.writeText(window.location.href);
+          await navigator.clipboard.writeText(shareData.url);
           toast({
             title: t('share_copy_title'),
             description: t('share_copy_desc_url'),
