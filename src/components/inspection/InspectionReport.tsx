@@ -30,7 +30,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
-import { PhotoWithDefectsClient } from './ClientPhotoComponents';
 
 
 interface InspectionReportProps {
@@ -397,7 +396,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                                         <div className="p-1">
                                             <Card>
                                                 <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg">
-                                                    <PhotoWithDefectsClient photo={photo} />
+                                                    <PhotoWithDefects photo={photo} />
                                                 </CardContent>
                                                 <div className="p-4 text-sm min-h-[64px]">
                                                     {photo.comment && (
