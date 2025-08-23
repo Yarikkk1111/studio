@@ -117,5 +117,11 @@
     "legend_title": "Legende",
     "legend_original": "Originallack",
     "legend_repaint": "Zweite Lackschicht",
-    "legend_filler": "Spachtel"
+    "legend_filler": "Spachtel",
+    "ai_identify_button": "KI-Erkennung",
+    "ai_identify_desc": "Marke, Modell und Jahr automatisch anhand des Fotos ausfüllen.",
+    "ai_identify_no_photo_title": "Foto erforderlich",
+    "ai_identify_no_photo_desc": "Bitte laden Sie zuerst ein Hauptfoto des Autos hoch.",
+    "ai_identify_success_title": "Auto erkannt!",
+    "ai_identify_success_desc": "Felder wurden ausgefüllt: {make} {model}."
 }

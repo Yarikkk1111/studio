@@ -117,7 +117,11 @@
     "legend_title": "Легенда",
     "legend_original": "Заводской окрас",
     "legend_repaint": "Вторичный окрас",
-    "legend_filler": "Шпатлевка"
+    "legend_filler": "Шпатлевка",
+    "ai_identify_button": "Распознать по фото",
+    "ai_identify_desc": "Автоматически заполнить марку, модель и год по фотографии.",
+    "ai_identify_no_photo_title": "Нужно фото",
+    "ai_identify_no_photo_desc": "Пожалуйста, сначала загрузите главное фото автомобиля.",
+    "ai_identify_success_title": "Автомобиль распознан!",
+    "ai_identify_success_desc": "Заполнены поля для: {make} {model}."
 }
-
-    

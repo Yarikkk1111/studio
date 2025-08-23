@@ -23,10 +23,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, Send, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { PhotoUploader } from './PhotoUploader';
 import { generateReport } from '@/ai/flows/report-generator';
+import { identifyCar } from '@/ai/flows/identify-car-flow';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Inspection, Photo } from '@/lib/types';
 import { saveInspection } from '@/lib/storage';
@@ -85,6 +86,7 @@ export function InspectionForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isIdentifying, setIsIdentifying] = useState(false);
   const { t, language } = useLanguage();
 
   const conditionOptions = [
@@ -168,6 +170,43 @@ export function InspectionForm() {
         reader.onerror = error => reject(error);
         reader.readAsDataURL(file);
     });
+  };
+
+  const handleIdentifyCar = async () => {
+    const avatarFile = form.getValues('avatarFile');
+    if (!avatarFile || !(avatarFile instanceof File)) {
+        toast({
+            variant: "destructive",
+            title: t('ai_identify_no_photo_title'),
+            description: t('ai_identify_no_photo_desc'),
+        });
+        return;
+    }
+
+    setIsIdentifying(true);
+    try {
+        const photoDataUri = await fileToDataUrl(avatarFile);
+        const result = await identifyCar({ photoDataUri });
+        
+        if (result.make) form.setValue('make', result.make, { shouldValidate: true });
+        if (result.model) form.setValue('model', result.model, { shouldValidate: true });
+        if (result.year) form.setValue('year', result.year, { shouldValidate: true });
+
+        toast({
+            title: t('ai_identify_success_title'),
+            description: t('ai_identify_success_desc', { make: result.make, model: result.model }),
+        });
+
+    } catch (error) {
+        console.error("Error identifying car:", error);
+        toast({
+            variant: "destructive",
+            title: t('report_error_toast_title'),
+            description: t('report_error_toast_desc'),
+        });
+    } finally {
+        setIsIdentifying(false);
+    }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -296,33 +335,51 @@ export function InspectionForm() {
             <CardTitle>{t('main_info_title')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-             <FormField
-              control={form.control}
-              name="avatarFile"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('main_photo_label')}</FormLabel>
-                  <FormControl>
-                    <AvatarUploader
-                      onFileChange={(file) => field.onChange(file)}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <FormField name="make" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>{t('make_label')}</FormLabel><FormControl><Input placeholder={t('make_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField name="model" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>{t('model_label')}</FormLabel><FormControl><Input placeholder={t('model_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+              <FormField
+                control={form.control}
+                name="avatarFile"
+                render={({ field }) => (
+                  <FormItem className='md:col-span-1'>
+                    <FormLabel>{t('main_photo_label')}</FormLabel>
+                    <FormControl>
+                      <AvatarUploader
+                        onFileChange={(file) => field.onChange(file)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className='md:col-span-2 space-y-6'>
+                <div className='pt-9'>
+                  <Button type="button" onClick={handleIdentifyCar} disabled={isIdentifying || !form.watch('avatarFile')}>
+                    {isIdentifying ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="mr-2 h-4 w-4" />
+                    )}
+                    {t('ai_identify_button')}
+                  </Button>
+                   <p className="text-sm text-muted-foreground mt-2">{t('ai_identify_desc')}</p>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <FormField name="make" control={form.control} render={({ field }) => (
+                    <FormItem><FormLabel>{t('make_label')}</FormLabel><FormControl><Input placeholder={t('make_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField name="model" control={form.control} render={({ field }) => (
+                    <FormItem><FormLabel>{t('model_label')}</FormLabel><FormControl><Input placeholder={t('model_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                </div>
+              </div>
+            </div>
+
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <FormField name="year" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>{t('year_label')}</FormLabel><FormControl><Input type="number" placeholder={t('year_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField name="vin" control={form.control} render={({ field }) => (
-                <FormItem className="md:col-span-2">
+                <FormItem className="lg:col-span-2">
                     <FormLabel>{t('vin_label')}</FormLabel>
                     <FormControl>
                     <Input placeholder={t('vin_placeholder')} {...field} />
@@ -478,7 +535,7 @@ export function InspectionForm() {
         </Card>
 
         <div className="flex justify-end">
-          <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
+          <Button type="submit" size="lg" disabled={isSubmitting || isIdentifying} className="w-full sm:w-auto">
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
