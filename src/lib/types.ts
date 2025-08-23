@@ -21,7 +21,12 @@ export interface PaintMeasurement {
   value: string;
 }
 
-export type ConditionKey = 'excellent' | 'good' | 'needs_attention' | 'needs_replacement' | 'engine_noise' | 'N/A';
+export type TrafficLightState = 'green' | 'yellow' | 'red';
+
+export interface AssessmentCategory {
+    state: TrafficLightState;
+    notes: string;
+}
 
 export interface Inspection {
   id: string;
@@ -31,17 +36,26 @@ export interface Inspection {
   year: number;
   vin: string;
   mileage: number;
-  bodyCondition: string;
+  
+  // New Ampel-Bewertung system
+  paintwork: AssessmentCategory; // Lack
+  body: AssessmentCategory; // Karosserie
+  interior: AssessmentCategory; // Innenraum
+  engineBay: AssessmentCategory; // Motorraum
+  underbody: AssessmentCategory; // Unterboden
+  engineAndTech: AssessmentCategory; // Motor- & Technik
+  glazing: AssessmentCategory; // Verglasung
+  electrical: AssessmentCategory; // Elektrische Komponenten
+  driverAssistance: AssessmentCategory; // Fahrerassistenz
+  safety: AssessmentCategory; // Sicherheit
+  documentsAndProofs: AssessmentCategory; // Fahrzeugpapiere & Nachweise
+  
+  // Kept for detailed measurements
   paintMeasurements: PaintMeasurement[];
-  glassAndLighting: string; 
-  interiorCondition: string;
-  tireCondition: string;
-  brakeCondition: string;
-  suspensionCondition: string;
-  mainComponentsCondition: string;
-  computerDiagnostics: string;
-  documents: string; 
+  
+  // Consolidated into new system, but can keep for extra notes
   identifiedIssues: string;
+
   photos: Photo[];
   avatarUrl?: string; // Avatar image for the car
   report: {
@@ -51,5 +65,3 @@ export interface Inspection {
   };
   language: string; 
 }
-
-    

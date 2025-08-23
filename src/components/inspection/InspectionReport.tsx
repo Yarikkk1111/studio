@@ -1,13 +1,13 @@
 
 'use client';
 
-import type { Inspection, Photo } from '@/lib/types';
+import type { Inspection, Photo, TrafficLightState, AssessmentCategory } from '@/lib/types';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, Image as ImageIcon, MessageSquare, Paintbrush, GlassWater, Lightbulb, HardDrive, Sprout, Download, Loader2 } from 'lucide-react';
+import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, ImageIcon, MessageSquare, Paintbrush, Download, Loader2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   Carousel,
@@ -32,7 +32,6 @@ import { PaintScheme } from './PaintScheme';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
-
 const PhotoWithDefects = dynamic(() => import('./ClientPhotoComponents').then(mod => mod.PhotoWithDefectsClient), {
     ssr: false,
     loading: () => <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />
@@ -48,7 +47,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalImage, setModalImage] = useState<Photo | null>(null);
   const [isExporting, setIsExporting] = useState(false);
-
 
   const openModal = (photo: Photo) => {
     setModalImage(photo);
@@ -70,19 +68,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     }, {} as Record<string, { label: string; photos: Photo[] }>);
   }, [inspection.photos, t]);
 
-  const conditionOptions = [
-    { value: 'excellent', label: t('condition_excellent') },
-    { value: 'good', label: t('condition_good') },
-    { value: 'needs_attention', label: t('condition_needs_attention') },
-    { value: 'needs_replacement', label: t('condition_needs_replacement') },
-    { value: 'engine_noise', label: t('condition_engine_noise') },
-  ];
-
-  const getConditionLabel = (key?: string) => {
-    if (!key) return '-';
-    return conditionOptions.find(opt => opt.value === key)?.label || key;
-  }
-
   if (!inspection) {
     return null;
   }
@@ -100,22 +85,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     if (notRecommended.some(term => lowerCaseAssessment.includes(term))) return 'destructive';
     
     return 'outline';
-  };
-  
-  const getConditionIcon = (conditionKey?: string) => {
-      if (!conditionKey) return null;
-      switch (conditionKey) {
-          case 'excellent':
-          case 'good':
-              return <CheckCircle className="h-5 w-5 text-green-600" />;
-          case 'needs_attention':
-              return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
-          case 'needs_replacement':
-          case 'engine_noise':
-              return <XCircle className="h-5 w-5 text-red-600" />;
-          default:
-              return null;
-      }
   };
   
   const getPaintThicknessIndicator = (valueStr?: string) => {
@@ -143,15 +112,12 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     setIsExporting(true);
 
     try {
-        // Use a temporary class to prepare for printing
         document.body.classList.add('exporting-pdf');
 
         const canvas = await html2canvas(reportElement, {
-            scale: 2, // Higher scale for better quality
+            scale: 2,
             useCORS: true,
             onclone: (document) => {
-                // This function is called when html2canvas clones the document
-                // We can make sure our print-only styles are applied here
                 const clonedReport = document.getElementById('report-content');
                 if (clonedReport) {
                     clonedReport.classList.remove('print:shadow-none');
@@ -248,6 +214,32 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     ? inspection.paintMeasurements 
     : [];
 
+  const assessmentCategories = [
+    { key: 'paintwork', category: inspection.paintwork },
+    { key: 'body', category: inspection.body },
+    { key: 'interior', category: inspection.interior },
+    { key: 'engineBay', category: inspection.engineBay },
+    { key: 'underbody', category: inspection.underbody },
+    { key: 'engineAndTech', category: inspection.engineAndTech },
+    { key: 'glazing', category: inspection.glazing },
+    { key: 'electrical', category: inspection.electrical },
+    { key: 'driverAssistance', category: inspection.driverAssistance },
+    { key: 'safety', category: inspection.safety },
+    { key: 'documentsAndProofs', category: inspection.documentsAndProofs },
+  ];
+
+  const TrafficLightIndicator = ({ state }: { state: TrafficLightState }) => {
+    const colorClasses = {
+      green: 'bg-green-500',
+      yellow: 'bg-yellow-500',
+      red: 'bg-red-500',
+    };
+    return (
+        <div className={cn("w-5 h-5 rounded-full shrink-0", colorClasses[state])} />
+    );
+  };
+  
+
   return (
     <>
     <div className="max-w-4xl mx-auto bg-card p-4 sm:p-6 lg:p-8 rounded-lg shadow-lg print:shadow-none print:bg-white" id="report-content">
@@ -308,47 +300,63 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       
       <Card className="mb-6 print:border-none print:shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5 text-primary" />{t('body_check_title')}</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Wrench className="h-5 w-5 text-primary" />{t('condition_assessment_title')}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4 text-sm">
-            <div className="flex justify-between items-center">
-              <span>{t('body_condition_label')}:</span> 
-              <span className="flex items-center gap-2 font-medium">
-                {getConditionIcon(inspection.bodyCondition)} {getConditionLabel(inspection.bodyCondition)}
-              </span>
-            </div>
-            {paintMeasurements.filter(m => m.value && m.value.trim() !== '').length > 0 && (
-              <div className="pt-4 mt-4 border-t">
-                <h3 className="font-semibold mb-4 text-lg">{t('paint_thickness_measurement_label')}</h3>
+        <CardContent className="space-y-4">
+          {assessmentCategories.map(({ key, category }) => {
+            if (!category) return null;
+            return (
+              <div key={key} className="grid grid-cols-12 gap-4 items-start pt-4 first:pt-0 border-t first:border-none">
+                  <div className="col-span-12 md:col-span-4 flex items-center gap-3">
+                    <TrafficLightIndicator state={category.state} />
+                    <h4 className="font-semibold">{t(`cat_${key}`)}</h4>
+                  </div>
+                  <div className="col-span-12 md:col-span-8 space-y-1">
+                    <p className="text-sm text-muted-foreground italic">{t(`cat_desc_${key}_${category.state}`)}</p>
+                    {category.notes && <p className="text-sm font-medium"><strong>{t('notes_title')}:</strong> {category.notes}</p>}
+                  </div>
+              </div>
+            )
+          })}
+        </CardContent>
+      </Card>
+
+
+      {paintMeasurements.filter(m => m.value && m.value.trim() !== '').length > 0 && (
+        <Card className="mb-6 print:border-none print:shadow-none">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5 text-primary" />{t('paint_thickness_title')}</CardTitle>
+            </CardHeader>
+            <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                  <div className='flex justify-center items-center'>
-                     <PaintScheme measurements={paintMeasurements} />
-                  </div>
-                  <div>
-                    <Table>
-                      <TableHeader>
-                          <TableRow>
-                              <TableHead className="w-[60%]">{t('part_header')}</TableHead>
-                              <TableHead className="text-right">{t('thickness_header')}</TableHead>
-                          </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                          {paintMeasurements.filter(m => m.value && m.value.trim() !== '').map((m, index) => {
-                            const indicator = getPaintThicknessIndicator(m.value);
-                            return(
-                              <TableRow key={index}>
-                                  <TableCell>{t(`part_${m.part.toLowerCase().replace(/\s+/g, '_')}`, m.part)}</TableCell>
-                                  <TableCell className="text-right">
-                                    <div className={cn("flex items-center justify-end gap-2 font-medium", indicator.color)}>
-                                      <span>{m.value} µm</span>
-                                      {indicator.icon}
-                                    </div>
-                                  </TableCell>
-                              </TableRow>
-                          )})}
-                      </TableBody>
-                    </Table>
-                  </div>
+                    <div className='flex justify-center items-center'>
+                        <PaintScheme measurements={paintMeasurements} />
+                    </div>
+                    <div>
+                        <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[60%]">{t('part_header')}</TableHead>
+                                <TableHead className="text-right">{t('thickness_header')}</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {paintMeasurements.filter(m => m.value && m.value.trim() !== '').map((m, index) => {
+                                const indicator = getPaintThicknessIndicator(m.value);
+                                return(
+                                <TableRow key={index}>
+                                    <TableCell>{t(`part_${m.part.toLowerCase().replace(/\s+/g, '_')}`, m.part)}</TableCell>
+                                    <TableCell className="text-right">
+                                        <div className={cn("flex items-center justify-end gap-2 font-medium", indicator.color)}>
+                                        <span>{m.value} µm</span>
+                                        {indicator.icon}
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            )})}
+                        </TableBody>
+                        </Table>
+                    </div>
                 </div>
                  <div className="mt-6 border-t pt-4">
                     <h4 className="font-semibold mb-2">{t('legend_title')}</h4>
@@ -367,38 +375,10 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                         </div>
                     </div>
                 </div>
-              </div>
-            )}
-        </CardContent>
-      </Card>
+            </CardContent>
+        </Card>
+      )}
 
-      <div className="grid md:grid-cols-2 gap-6 mb-6">
-        <Card className="print:border-none print:shadow-none">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Wrench className="h-5 w-5 text-primary" />{t('components_condition_title')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span>{t('interior_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.interiorCondition)} {getConditionLabel(inspection.interiorCondition)}</span></div>
-                <div className="flex justify-between items-center"><span>{t('tires_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.tireCondition)} {getConditionLabel(inspection.tireCondition)}</span></div>
-                <div className="flex justify-between items-center"><span>{t('brakes_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.brakeCondition)} {getConditionLabel(inspection.brakeCondition)}</span></div>
-                <div className="flex justify-between items-center"><span>{t('suspension_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.suspensionCondition)} {getConditionLabel(inspection.suspensionCondition)}</span></div>
-                <div className="flex justify-between items-center"><span>{t('main_components_label')}:</span> <span className="flex items-center gap-2 font-medium">{getConditionIcon(inspection.mainComponentsCondition)} {getConditionLabel(inspection.mainComponentsCondition)}</span></div>
-            </CardContent>
-        </Card>
-        <Card className="print:border-none print:shadow-none">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><GlassWater className="h-5 w-5 text-primary" />{t('glass_docs_title')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span>{t('glass_and_lighting_label')}:</span> <span className="font-medium text-right">{inspection.glassAndLighting || '-'}</span></div>
-                <div className="flex justify-between items-center"><span>{t('documents_label')}:</span> <span className="font-medium text-right">{inspection.documents || '-'}</span></div>
-                 <div className="flex flex-col gap-2 pt-2 border-t mt-2">
-                    <span className="font-semibold">{t('computer_diagnostics_label')}:</span> 
-                    <p className="text-sm text-muted-foreground break-words">{inspection.computerDiagnostics || '-'}</p>
-                </div>
-            </CardContent>
-        </Card>
-      </div>
 
        <Card className="mb-6 print:border-none print:shadow-none">
             <CardHeader>
@@ -417,7 +397,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                   </div>
                   <Separator />
                   <div>
-                      <h3 className="font-semibold mb-2 flex items-center gap-2"><Lightbulb className="h-4 w-4" />{t('recommendations_label')}:</h3>
+                      <h3 className="font-semibold mb-2 flex items-center gap-2">{t('recommendations_label')}:</h3>
                       <p className="text-sm text-muted-foreground break-words">{report.recommendations || '-'}</p>
                   </div>
                   <Separator />

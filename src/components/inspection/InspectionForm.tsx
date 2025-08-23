@@ -29,11 +29,13 @@ import { PhotoUploader } from './PhotoUploader';
 import { generateReport } from '@/ai/flows/report-generator';
 import { identifyCar } from '@/ai/flows/identify-car-flow';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { Inspection, Photo } from '@/lib/types';
+import type { Inspection, Photo, AssessmentCategory } from '@/lib/types';
 import { saveInspection } from '@/lib/storage';
 import { useLanguage } from '@/hooks/use-language';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AvatarUploader } from './AvatarUploader';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { cn } from '@/lib/utils';
 
 const photoSchema = z.object({
   file: z.any().refine(file => file instanceof File, "File is required.").optional(),
@@ -50,22 +52,31 @@ const paintMeasurementSchema = z.object({
   value: z.string(),
 });
 
+const assessmentCategorySchema = z.object({
+    state: z.enum(['green', 'yellow', 'red']),
+    notes: z.string().optional(),
+});
+
 const formSchema = z.object({
   make: z.string().optional(),
   model: z.string().optional(),
   year: z.coerce.number().optional(),
   vin: z.string().optional(),
   mileage: z.coerce.number().optional(),
-  bodyCondition: z.string().optional(),
+  
+  paintwork: assessmentCategorySchema,
+  body: assessmentCategorySchema,
+  interior: assessmentCategorySchema,
+  engineBay: assessmentCategorySchema,
+  underbody: assessmentCategorySchema,
+  engineAndTech: assessmentCategorySchema,
+  glazing: assessmentCategorySchema,
+  electrical: assessmentCategorySchema,
+  driverAssistance: assessmentCategorySchema,
+  safety: assessmentCategorySchema,
+  documentsAndProofs: assessmentCategorySchema,
+
   paintMeasurements: z.array(paintMeasurementSchema).optional(),
-  glassAndLighting: z.string().optional(),
-  interiorCondition: z.string().optional(),
-  tireCondition: z.string().optional(),
-  brakeCondition: z.string().optional(),
-  suspensionCondition: z.string().optional(),
-  mainComponentsCondition: z.string().optional(),
-  computerDiagnostics: z.string().optional(),
-  documents: z.string().optional(),
   identifiedIssues: z.string().optional(),
   language: z.string().optional(),
   avatarFile: z.any().optional(),
@@ -88,14 +99,6 @@ export function InspectionForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isIdentifying, setIsIdentifying] = useState(false);
   const { t, language } = useLanguage();
-
-  const conditionOptions = [
-    { value: 'excellent', label: t('condition_excellent') },
-    { value: 'good', label: t('condition_good') },
-    { value: 'needs_attention', label: t('condition_needs_attention') },
-    { value: 'needs_replacement', label: t('condition_needs_replacement') },
-    { value: 'engine_noise', label: t('condition_engine_noise') },
-  ];
 
   const languageOptions = [
       { value: 'de', label: 'Deutsch' },
@@ -130,6 +133,21 @@ export function InspectionForm() {
     { value: 'documents', label: t('photo_cat_documents') },
   ] as const;
 
+  const assessmentFields = [
+    { name: 'paintwork', label: t('cat_paintwork') },
+    { name: 'body', label: t('cat_body') },
+    { name: 'interior', label: t('cat_interior') },
+    { name: 'engineBay', label: t('cat_engineBay') },
+    { name: 'underbody', label: t('cat_underbody') },
+    { name: 'engineAndTech', label: t('cat_engineAndTech') },
+    { name: 'glazing', label: t('cat_glazing') },
+    { name: 'electrical', label: t('cat_electrical') },
+    { name: 'driverAssistance', label: t('cat_driverAssistance') },
+    { name: 'safety', label: t('cat_safety') },
+    { name: 'documentsAndProofs', label: t('cat_documentsAndProofs') },
+  ] as const;
+
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -139,22 +157,23 @@ export function InspectionForm() {
       vin: '',
       mileage: undefined,
       paintMeasurements: carParts.map(part => ({ part, value: '' })),
-      glassAndLighting: '',
-      documents: '',
-      computerDiagnostics: '',
       identifiedIssues: '',
       language: language,
       avatarFile: null,
       photos: {
-        general: [],
-        body: [],
-        interior: [],
-        tires: [],
-        engine: [],
-        brakes: [],
-        suspension: [],
-        documents: [],
-      }
+        general: [], body: [], interior: [], tires: [], engine: [], brakes: [], suspension: [], documents: [],
+      },
+      paintwork: { state: 'green', notes: '' },
+      body: { state: 'green', notes: '' },
+      interior: { state: 'green', notes: '' },
+      engineBay: { state: 'green', notes: '' },
+      underbody: { state: 'green', notes: '' },
+      engineAndTech: { state: 'green', notes: '' },
+      glazing: { state: 'green', notes: '' },
+      electrical: { state: 'green', notes: '' },
+      driverAssistance: { state: 'green', notes: '' },
+      safety: { state: 'green', notes: '' },
+      documentsAndProofs: { state: 'green', notes: '' },
     },
   });
 
@@ -227,11 +246,6 @@ export function InspectionForm() {
           .join('; ');
       
       const { photos, avatarFile, ...restOfValues } = values;
-      
-      const getConditionLabel = (key?: string) => {
-        if (!key) return 'N/A';
-        return conditionOptions.find(opt => opt.value === key)?.label || key;
-      }
 
       const reportPayload = {
         ...restOfValues,
@@ -240,18 +254,20 @@ export function InspectionForm() {
         year: String(values.year) || 'N/A',
         vin: values.vin || 'N/A',
         mileage: values.mileage || 0,
-        bodyCondition: getConditionLabel(values.bodyCondition),
         paintworkThickness: paintworkThickness || 'N/A',
-        glassAndLighting: values.glassAndLighting || 'N/A',
-        interiorCondition: getConditionLabel(values.interiorCondition),
-        tireCondition: getConditionLabel(values.tireCondition),
-        brakeCondition: getConditionLabel(values.brakeCondition),
-        suspensionCondition: getConditionLabel(values.suspensionCondition),
-        mainComponentsCondition: getConditionLabel(values.mainComponentsCondition),
-        computerDiagnostics: values.computerDiagnostics || 'N/A',
-        documents: values.documents || 'N/A',
         identifiedIssues: values.identifiedIssues || 'N/A',
         language: values.language || 'de',
+        
+        // Pass new assessment data
+        bodyCondition: `${values.body.state}: ${values.body.notes}`,
+        interiorCondition: `${values.interior.state}: ${values.interior.notes}`,
+        tireCondition: `${values.safety.state}: ${values.safety.notes}`, // Mapped to safety
+        brakeCondition: `${values.safety.state}: ${values.safety.notes}`, // Mapped to safety
+        suspensionCondition: `${values.underbody.state}: ${values.underbody.notes}`, // Mapped to underbody
+        mainComponentsCondition: `${values.engineAndTech.state}: ${values.engineAndTech.notes}`,
+        glassAndLighting: `${values.glazing.state}: ${values.glazing.notes}`,
+        documents: `${values.documentsAndProofs.state}: ${values.documentsAndProofs.notes}`,
+        computerDiagnostics: `${values.electrical.state}: ${values.electrical.notes}`,
       };
 
       const report = await generateReport(reportPayload);
@@ -288,16 +304,20 @@ export function InspectionForm() {
         year: values.year || new Date().getFullYear(),
         vin: values.vin || 'N/A',
         mileage: values.mileage || 0,
-        bodyCondition: values.bodyCondition || 'N/A',
+        
+        paintwork: values.paintwork,
+        body: values.body,
+        interior: values.interior,
+        engineBay: values.engineBay,
+        underbody: values.underbody,
+        engineAndTech: values.engineAndTech,
+        glazing: values.glazing,
+        electrical: values.electrical,
+        driverAssistance: values.driverAssistance,
+        safety: values.safety,
+        documentsAndProofs: values.documentsAndProofs,
+
         paintMeasurements: values.paintMeasurements || [],
-        glassAndLighting: values.glassAndLighting || 'N/A',
-        interiorCondition: values.interiorCondition || 'N/A',
-        tireCondition: values.tireCondition || 'N/A',
-        brakeCondition: values.brakeCondition || 'N/A',
-        suspensionCondition: values.suspensionCondition || 'N/A',
-        mainComponentsCondition: values.mainComponentsCondition || 'N/A',
-        computerDiagnostics: values.computerDiagnostics || 'N/A',
-        documents: values.documents || 'N/A',
         identifiedIssues: values.identifiedIssues || 'N/A',
         photos: processedPhotos,
         avatarUrl,
@@ -327,14 +347,6 @@ export function InspectionForm() {
     }
   }
 
-  const conditionLabels: { [key: string]: string } = {
-    bodyCondition: t('body_label'),
-    interiorCondition: t('interior_label'),
-    tireCondition: t('tires_label'),
-    brakeCondition: t('brakes_label'),
-    suspensionCondition: t('suspension_label'),
-    mainComponentsCondition: t('main_components_label'),
-  };
 
   return (
     <Form {...form}>
@@ -404,82 +416,104 @@ export function InspectionForm() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>{t('condition_assessment_title')}</CardTitle></CardHeader>
-          <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {Object.keys(conditionLabels).map(key => (
-                      <FormField key={key} name={key as any} control={form.control} render={({ field }) => (
-                          <FormItem>
-                              <FormLabel>{conditionLabels[key]}</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                  <FormControl><SelectTrigger><SelectValue placeholder={t('condition_placeholder')} /></SelectTrigger></FormControl>
-                                  <SelectContent>
-                                    {conditionOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                                  </SelectContent>
-                              </Select>
-                              <FormMessage />
-                          </FormItem>
-                      )} />
-                  ))}
-              </div>
-               <div>
-                  <FormLabel className="text-base font-medium mb-4 block pt-6 border-t mt-6">{t('paint_thickness_title')}</FormLabel>
-                   <Card>
-                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="w-[200px]">{t('part_header')}</TableHead>
-                                <TableHead>{t('thickness_header')}</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {fields.map((field, index) => (
-                                <TableRow key={field.id}>
-                                    <TableCell className="font-medium">{field.part}</TableCell>
-                                    <TableCell>
-                                        <FormField
-                                            control={form.control}
-                                            name={`paintMeasurements.${index}.value`}
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <FormControl>
-                                                        <Input placeholder="e.g. 110 µm" {...field} />
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                     </Table>
-                   </Card>
+            <CardHeader><CardTitle>{t('condition_assessment_title')}</CardTitle></CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-8">
+                    {assessmentFields.map(({ name, label }) => (
+                        <div key={name} className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-6">
+                            <h3 className="text-base font-semibold md:col-span-3">{label}</h3>
+                            <div className="md:col-span-1">
+                                 <FormField
+                                    control={form.control}
+                                    name={`${name}.state`}
+                                    render={({ field }) => (
+                                    <FormItem className="space-y-3">
+                                        <FormControl>
+                                        <RadioGroup
+                                            onValueChange={field.onChange}
+                                            defaultValue={field.value}
+                                            className="flex flex-row space-x-4"
+                                        >
+                                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                                <FormControl><RadioGroupItem value="green" className="text-green-500 border-green-500" /></FormControl>
+                                                <FormLabel className="font-normal">{t('state_green')}</FormLabel>
+                                            </FormItem>
+                                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                                <FormControl><RadioGroupItem value="yellow" className="text-yellow-500 border-yellow-500" /></FormControl>
+                                                <FormLabel className="font-normal">{t('state_yellow')}</FormLabel>
+                                            </FormItem>
+                                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                                <FormControl><RadioGroupItem value="red" className="text-red-500 border-red-500" /></FormControl>
+                                                <FormLabel className="font-normal">{t('state_red')}</FormLabel>
+                                            </FormItem>
+                                        </RadioGroup>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                            </div>
+                            <div className="md:col-span-2">
+                                <FormField
+                                    control={form.control}
+                                    name={`${name}.notes`}
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormControl>
+                                            <Textarea placeholder={t('notes_placeholder', { category: label.toLowerCase() })} {...field} rows={3}/>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                                <FormDescription className="mt-2 text-xs">
+                                   {t(`cat_desc_${name}`)}
+                                </FormDescription>
+                            </div>
+                        </div>
+                    ))}
                 </div>
-          </CardContent>
+            </CardContent>
         </Card>
-
+        
         <Card>
-          <CardHeader><CardTitle>{t('additional_checks_title')}</CardTitle></CardHeader>
-          <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                 <FormField name="glassAndLighting" control={form.control} render={({ field }) => (
-                    <FormItem><FormLabel>{t('glass_and_lighting_label')}</FormLabel><FormControl><Input placeholder={t('glass_and_lighting_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField name="documents" control={form.control} render={({ field }) => (
-                    <FormItem><FormLabel>{t('documents_label')}</FormLabel><FormControl><Input placeholder={t('documents_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-              </div>
-              <FormField name="computerDiagnostics" control={form.control} render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>{t('computer_diagnostics_label')}</FormLabel>
-                        <FormControl><Textarea rows={3} placeholder={t('computer_diagnostics_placeholder')} {...field} /></FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )} />
+          <CardHeader>
+            <CardTitle>{t('paint_thickness_title')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+             <Card>
+               <Table>
+                  <TableHeader>
+                      <TableRow>
+                          <TableHead className="w-[200px]">{t('part_header')}</TableHead>
+                          <TableHead>{t('thickness_header')}</TableHead>
+                      </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                      {fields.map((field, index) => (
+                          <TableRow key={field.id}>
+                              <TableCell className="font-medium">{field.part}</TableCell>
+                              <TableCell>
+                                  <FormField
+                                      control={form.control}
+                                      name={`paintMeasurements.${index}.value`}
+                                      render={({ field }) => (
+                                          <FormItem>
+                                              <FormControl>
+                                                  <Input placeholder="e.g. 110 µm" {...field} />
+                                              </FormControl>
+                                              <FormMessage />
+                                          </FormItem>
+                                      )}
+                                  />
+                              </TableCell>
+                          </TableRow>
+                      ))}
+                  </TableBody>
+               </Table>
+             </Card>
           </CardContent>
         </Card>
-
 
         <Card>
           <CardHeader><CardTitle>{t('issues_and_photos_title')}</CardTitle></CardHeader>
@@ -562,5 +596,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
