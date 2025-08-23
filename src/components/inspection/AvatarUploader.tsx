@@ -44,7 +44,7 @@ export function AvatarUploader({ onFileChange }: AvatarUploaderProps) {
     <div className="w-full">
       {preview ? (
         <div className="relative group w-full aspect-[16/9] rounded-lg overflow-hidden border">
-          <Image src={preview} alt="Car preview" layout="fill" objectFit="cover" />
+          <Image src={preview} alt="Car preview" fill objectFit="cover" />
           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
             <Button
               type="button"

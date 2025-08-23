@@ -78,5 +78,3 @@ export function PaintScheme({ measurements }: PaintSchemeProps) {
     </div>
   );
 }
-
-    
