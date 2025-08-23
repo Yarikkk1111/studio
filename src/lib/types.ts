@@ -1,4 +1,5 @@
 
+
 export interface DefectMark {
   x: number;
   y: number;
@@ -19,6 +20,8 @@ export interface PaintMeasurement {
   part: string;
   value: string;
 }
+
+export type ConditionKey = 'excellent' | 'good' | 'needs_attention' | 'needs_replacement' | 'engine_noise' | 'N/A';
 
 export interface Inspection {
   id: string;
@@ -48,3 +51,5 @@ export interface Inspection {
   };
   language: string; 
 }
+
+    

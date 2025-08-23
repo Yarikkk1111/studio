@@ -88,11 +88,11 @@ export function InspectionForm() {
   const { t, language } = useLanguage();
 
   const conditionOptions = [
-    { value: t('condition_excellent'), label: t('condition_excellent') },
-    { value: t('condition_good'), label: t('condition_good') },
-    { value: t('condition_needs_attention'), label: t('condition_needs_attention') },
-    { value: t('condition_needs_replacement'), label: t('condition_needs_replacement') },
-    { value: t('condition_engine_noise'), label: t('condition_engine_noise') },
+    { value: 'excellent', label: t('condition_excellent') },
+    { value: 'good', label: t('condition_good') },
+    { value: 'needs_attention', label: t('condition_needs_attention') },
+    { value: 'needs_replacement', label: t('condition_needs_replacement') },
+    { value: 'engine_noise', label: t('condition_engine_noise') },
   ];
 
   const languageOptions = [
@@ -179,6 +179,11 @@ export function InspectionForm() {
           .join('; ');
       
       const { photos, avatarFile, ...restOfValues } = values;
+      
+      const getConditionLabel = (key?: string) => {
+        if (!key) return 'N/A';
+        return conditionOptions.find(opt => opt.value === key)?.label || key;
+      }
 
       const reportPayload = {
         ...restOfValues,
@@ -187,14 +192,14 @@ export function InspectionForm() {
         year: String(values.year) || 'N/A',
         vin: values.vin || 'N/A',
         mileage: values.mileage || 0,
-        bodyCondition: values.bodyCondition || 'N/A',
+        bodyCondition: getConditionLabel(values.bodyCondition),
         paintworkThickness: paintworkThickness || 'N/A',
         glassAndLighting: values.glassAndLighting || 'N/A',
-        interiorCondition: values.interiorCondition || 'N/A',
-        tireCondition: values.tireCondition || 'N/A',
-        brakeCondition: values.brakeCondition || 'N/A',
-        suspensionCondition: values.suspensionCondition || 'N/A',
-        mainComponentsCondition: values.mainComponentsCondition || 'N/A',
+        interiorCondition: getConditionLabel(values.interiorCondition),
+        tireCondition: getConditionLabel(values.tireCondition),
+        brakeCondition: getConditionLabel(values.brakeCondition),
+        suspensionCondition: getConditionLabel(values.suspensionCondition),
+        mainComponentsCondition: getConditionLabel(values.mainComponentsCondition),
         computerDiagnostics: values.computerDiagnostics || 'N/A',
         documents: values.documents || 'N/A',
         identifiedIssues: values.identifiedIssues || 'N/A',
@@ -491,3 +496,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    

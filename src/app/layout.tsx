@@ -31,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning className={`${inter.variable}`}>
       <head />
-      <body className="font-body antialiased bg-background text-foreground">
+      <body>
         <ThemeProvider
             attribute="class"
             defaultTheme="system"
