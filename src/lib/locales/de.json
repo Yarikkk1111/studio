@@ -164,7 +164,16 @@
     "cat_desc_documentsAndProofs": "Vollständigkeit von Papieren, Serviceheft und HU/AU.",
     "cat_desc_documentsAndProofs_green": "Vollständig, Serviceheft gepflegt, HU/AU aktuell.",
     "cat_desc_documentsAndProofs_yellow": "Unvollständig, Serviceintervalle nicht lückenlos, HU/AU bald fällig.",
-    "cat_desc_documentsAndProofs_red": "Fehlende Dokumente, keine Wartungshistorie, HU/AU abgelaufen."
+    "cat_desc_documentsAndProofs_red": "Fehlende Dokumente, keine Wartungshistorie, HU/AU abgelaufen.",
+    "vin_scanner_button": "FIN scannen",
+    "vin_scanner_title": "FIN Scanner",
+    "vin_scanner_button_capture": "Scannen",
+    "vin_scanner_camera_error_title": "Kamerazugriff verweigert",
+    "vin_scanner_camera_error_desc": "Bitte aktivieren Sie den Kamerazugriff in Ihren Browsereinstellungen, um diese Funktion zu nutzen.",
+    "vin_scanner_scan_error_title": "Scan fehlgeschlagen",
+    "vin_scanner_scan_error_desc": "Eine gültige FIN konnte nicht erkannt werden. Bitte versuchen Sie es erneut.",
+    "vin_scanned_success_title": "FIN gescannt!",
+    "vin_scanned_success_desc": "FIN {vin} wurde erfolgreich erkannt.",
+    "vin_decoded_success_title": "FIN entschlüsselt!",
+    "vin_decoded_success_desc": "Fahrzeugdaten für {make} {model} ({year}) geladen."
 }
-
-    

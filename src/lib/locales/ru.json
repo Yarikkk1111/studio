@@ -164,7 +164,16 @@
     "cat_desc_documentsAndProofs": "Комплектность документов, сервисной книжки и техосмотра.",
     "cat_desc_documentsAndProofs_green": "Полный комплект, сервисная книжка ведется, ТО актуально.",
     "cat_desc_documentsAndProofs_yellow": "Неполный комплект, пробелы в сервисном обслуживании, ТО скоро заканчивается.",
-    "cat_desc_documentsAndProofs_red": "Отсутствуют документы, нет истории обслуживания, ТО просрочено."
+    "cat_desc_documentsAndProofs_red": "Отсутствуют документы, нет истории обслуживания, ТО просрочено.",
+    "vin_scanner_button": "Сканировать VIN",
+    "vin_scanner_title": "Сканер VIN-номера",
+    "vin_scanner_button_capture": "Сканировать",
+    "vin_scanner_camera_error_title": "Доступ к камере запрещен",
+    "vin_scanner_camera_error_desc": "Пожалуйста, разрешите доступ к камере в настройках браузера, чтобы использовать эту функцию.",
+    "vin_scanner_scan_error_title": "Ошибка сканирования",
+    "vin_scanner_scan_error_desc": "Не удалось распознать корректный VIN-номер. Попробуйте еще раз.",
+    "vin_scanned_success_title": "VIN отсканирован!",
+    "vin_scanned_success_desc": "VIN {vin} был успешно распознан.",
+    "vin_decoded_success_title": "VIN расшифрован!",
+    "vin_decoded_success_desc": "Загружены данные для {make} {model} ({year})."
 }
-
-    

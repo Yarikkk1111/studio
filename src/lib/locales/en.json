@@ -164,7 +164,16 @@
     "cat_desc_documentsAndProofs": "Completeness of papers, service book, and inspections.",
     "cat_desc_documentsAndProofs_green": "Complete, service book maintained, valid inspection.",
     "cat_desc_documentsAndProofs_yellow": "Incomplete, service intervals not seamless, inspection due soon.",
-    "cat_desc_documentsAndProofs_red": "Missing documents, no maintenance history, expired inspection."
+    "cat_desc_documentsAndProofs_red": "Missing documents, no maintenance history, expired inspection.",
+    "vin_scanner_button": "Scan VIN",
+    "vin_scanner_title": "VIN Scanner",
+    "vin_scanner_button_capture": "Scan",
+    "vin_scanner_camera_error_title": "Camera Access Denied",
+    "vin_scanner_camera_error_desc": "Please enable camera permissions in your browser settings to use this feature.",
+    "vin_scanner_scan_error_title": "Scan Failed",
+    "vin_scanner_scan_error_desc": "A valid VIN could not be detected. Please try again.",
+    "vin_scanned_success_title": "VIN Scanned!",
+    "vin_scanned_success_desc": "VIN {vin} was successfully detected.",
+    "vin_decoded_success_title": "VIN Decoded!",
+    "vin_decoded_success_desc": "Loaded vehicle data for {make} {model} ({year})."
 }
-
-    

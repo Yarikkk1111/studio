@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, Send, Sparkles } from 'lucide-react';
+import { Loader2, Send, Sparkles, ScanLine } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { PhotoUploader } from './PhotoUploader';
 import { generateReport } from '@/ai/flows/report-generator';
@@ -34,6 +34,7 @@ import { useLanguage } from '@/hooks/use-language';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AvatarUploader } from './AvatarUploader';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { VinScanner } from './VinScanner';
 
 const photoSchema = z.object({
   file: z.any().refine(file => file instanceof File, "File is required.").optional(),
@@ -91,6 +92,7 @@ export function InspectionForm() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isIdentifying, setIsIdentifying] = useState(false);
+  const [isVinScannerOpen, setIsVinScannerOpen] = useState(false);
   const { t, language } = useLanguage();
 
   const languageOptions = [
@@ -161,6 +163,25 @@ export function InspectionForm() {
         reader.onerror = error => reject(error);
         reader.readAsDataURL(file);
     });
+  };
+
+  const handleVinScanned = (scanResult: { vin: string; vehicleData?: { make: string; model: string; year: number } }) => {
+    form.setValue('vin', scanResult.vin, { shouldValidate: true });
+    toast({
+        title: t('vin_scanned_success_title'),
+        description: t('vin_scanned_success_desc', { vin: scanResult.vin }),
+    });
+
+    if (scanResult.vehicleData) {
+        const { make, model, year } = scanResult.vehicleData;
+        if (make && make !== 'Unknown') form.setValue('make', make, { shouldValidate: true });
+        if (model && model !== 'Unknown') form.setValue('model', model, { shouldValidate: true });
+        if (year) form.setValue('year', year, { shouldValidate: true });
+        toast({
+            title: t('vin_decoded_success_title'),
+            description: t('vin_decoded_success_desc', { make, model, year }),
+        });
+    }
   };
 
   const handleIdentifyCar = async () => {
@@ -316,6 +337,7 @@ export function InspectionForm() {
 
 
   return (
+    <>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-4xl mx-auto">
         <Card>
@@ -366,15 +388,34 @@ export function InspectionForm() {
                 <FormField name="year" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>{t('year_label')}</FormLabel><FormControl><Input type="number" placeholder={t('year_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                 )} />
-                <FormField name="vin" control={form.control} render={({ field }) => (
-                <FormItem className="lg:col-span-2">
-                    <FormLabel>{t('vin_label')}</FormLabel>
-                    <FormControl>
-                    <Input placeholder={t('vin_placeholder')} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                </FormItem>
-                )} />
+                 <FormField
+                    control={form.control}
+                    name="vin"
+                    render={({ field }) => (
+                      <FormItem className="lg:col-span-2">
+                        <FormLabel>{t('vin_label')}</FormLabel>
+                        <div className="flex gap-2">
+                          <FormControl>
+                            <Input
+                              placeholder={t('vin_placeholder')}
+                              {...field}
+                              className="uppercase"
+                            />
+                          </FormControl>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => setIsVinScannerOpen(true)}
+                          >
+                            <ScanLine className="h-5 w-5" />
+                            <span className="sr-only">{t('vin_scanner_button')}</span>
+                          </Button>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 <FormField name="mileage" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>{t('mileage_label')}</FormLabel><FormControl><Input type="number" placeholder={t('mileage_placeholder')} {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                 )} />
@@ -537,7 +578,11 @@ export function InspectionForm() {
         </div>
       </form>
     </Form>
+    <VinScanner 
+        isOpen={isVinScannerOpen}
+        onClose={() => setIsVinScannerOpen(false)}
+        onScan={handleVinScanned}
+    />
+    </>
   );
 }
-
-    
