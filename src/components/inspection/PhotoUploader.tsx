@@ -11,6 +11,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useLanguage } from '@/hooks/use-language';
 import type { DefectMark } from '@/lib/types';
 import dynamic from 'next/dynamic';
+import { useToast } from '@/hooks/use-toast';
 
 const PhotoEditor = dynamic(() => import('./ClientPhotoComponents').then(mod => mod.PhotoEditorClient), {
     ssr: false,
@@ -27,9 +28,13 @@ interface PhotoUploaderProps {
   category: 'general' | 'body' | 'interior' | 'tires' | 'engine' | 'brakes' | 'suspension' | 'documents';
 }
 
+const MAX_FILE_SIZE_MB = 2;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
 export function PhotoUploader({ form, category }: PhotoUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { t } = useLanguage();
+  const { toast } = useToast();
 
   const formPhotos = form.watch(`photos.${category}`) || [];
   
@@ -62,9 +67,38 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const filesArray = Array.from(event.target.files);
-      const currentPhotos = form.getValues(`photos.${category}`) || [];
-      const newPhotosPayload = filesArray.map(file => ({ file, comment: '', defects: [] }));
-      form.setValue(`photos.${category}`, [...currentPhotos, ...newPhotosPayload]);
+      const validFiles: File[] = [];
+      const oversizedFiles: string[] = [];
+
+      filesArray.forEach(file => {
+        if (file.size <= MAX_FILE_SIZE_BYTES) {
+          validFiles.push(file);
+        } else {
+          oversizedFiles.push(file.name);
+        }
+      });
+
+      if (oversizedFiles.length > 0) {
+        toast({
+          variant: 'destructive',
+          title: t('photo_upload_size_error_title'),
+          description: t('photo_upload_size_error_desc', {
+            files: oversizedFiles.join(', '),
+            limit: MAX_FILE_SIZE_MB,
+          }),
+        });
+      }
+      
+      if(validFiles.length > 0) {
+        const currentPhotos = form.getValues(`photos.${category}`) || [];
+        const newPhotosPayload = validFiles.map(file => ({ file, comment: '', defects: [] }));
+        form.setValue(`photos.${category}`, [...currentPhotos, ...newPhotosPayload]);
+      }
+      
+      // Reset file input to allow re-uploading the same file if needed
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 

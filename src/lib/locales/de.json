@@ -175,7 +175,7 @@
     "vin_scanned_success_title": "FIN gescannt!",
     "vin_scanned_success_desc": "FIN {vin} wurde erfolgreich erkannt.",
     "vin_decoded_success_title": "FIN entschlüsselt!",
-    "vin_decoded_success_desc": "Fahrzeugdaten für {make} {model} ({year}) geladen."
+    "vin_decoded_success_desc": "Fahrzeugdaten für {make} {model} ({year}) geladen.",
+    "photo_upload_size_error_title": "Datei zu groß",
+    "photo_upload_size_error_desc": "Folgende Dateien überschreiten das Limit von {limit}MB: {files}"
 }
-
-    
