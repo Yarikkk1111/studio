@@ -19,16 +19,21 @@ const ReportInputSchema = z.object({
   year: z.string().describe('The year the car was manufactured.'),
   vin: z.string().describe('The VIN of the car.'),
   mileage: z.number().describe('The mileage of the car.'),
-  bodyCondition: z.string().describe('The condition of the car body.'),
-  paintworkThickness: z.string().describe('The paintwork thickness measurements and notes. This is a semicolon separated list of part and value, e.g. "Hood: 120; Roof: 110".'),
-  glassAndLighting: z.string().describe('The condition of glass and lighting components.'),
-  interiorCondition: z.string().describe('The condition of the car interior.'),
-  tireCondition: z.string().describe('The condition of the tires.'),
-  brakeCondition: z.string().describe('The condition of the brakes.'),
-  suspensionCondition: z.string().describe('The condition of the suspension.'),
-  mainComponentsCondition: z.string().describe('The condition of the main components of the car (engine, transmission).'),
-  computerDiagnostics: z.string().describe('The results of the computer diagnostics (OBD-II scan).'),
-  documents: z.string().describe('The status and condition of the vehicle documents.'),
+
+  // Ampel-Bewertung system inputs
+  paintwork: z.string().describe("Condition of the paintwork (e.g., 'green: OK', 'yellow: minor scratches')."),
+  body: z.string().describe("Condition of the body (e.g., 'green: accident-free')."),
+  interior: z.string().describe("Condition of the interior."),
+  engineBay: z.string().describe("Condition of the engine bay."),
+  underbody: z.string().describe("Condition of the underbody and chassis."),
+  engineAndTech: z.string().describe("Condition of the engine and technical components."),
+  glazing: z.string().describe("Condition of the glazing and windows."),
+  electrical: z.string().describe("Condition of the electrical components."),
+  driverAssistance: z.string().describe("Condition of the driver assistance systems."),
+  safety: z.string().describe("Condition of safety components like brakes and tires."),
+  documentsAndProofs: z.string().describe("Status of documents and service history."),
+  
+  paintworkThickness: z.string().describe('The paintwork thickness measurements and notes. This is a free-form text input, e.g. "Hood: 120; Roof: 110; Front left door: 190 (repainted)".'),
   identifiedIssues: z.string().describe('A detailed list of identified issues during the car inspection.'),
   language: z.string().describe('The language for the generated report (e.g., "de", "en", "ru").'),
 });
@@ -59,26 +64,28 @@ const generateReportPrompt = ai.definePrompt({
   - VIN: {{vin}}
   - Mileage: {{mileage}}
 
-  Inspection Details:
-  - Body Condition: {{bodyCondition}}
-  - Paintwork Thickness: {{paintworkThickness}}
-  - Glass and Lighting: {{glassAndLighting}}
-  - Interior: {{interiorCondition}}
-  - Tires: {{tireCondition}}
-  - Brakes: {{brakeCondition}}
-  - Suspension: {{suspensionCondition}}
-  - Main Components (Engine, Transmission): {{mainComponentsCondition}}
-  - Computer Diagnostics: {{computerDiagnostics}}
-  - Documents: {{documents}}
+  Inspection Details (Ampel System):
+  - Paintwork: {{paintwork}}
+  - Body: {{body}}
+  - Interior: {{interior}}
+  - Engine Bay: {{engineBay}}
+  - Underbody: {{underbody}}
+  - Engine & Tech: {{engineAndTech}}
+  - Glazing: {{glazing}}
+  - Electrical Components: {{electrical}}
+  - Driver Assistance: {{driverAssistance}}
+  - Safety (Brakes, Tires): {{safety}}
+  - Documents & Proofs: {{documentsAndProofs}}
 
-  Identified Issues: {{identifiedIssues}}
+  - Paintwork Thickness Measurements: {{paintworkThickness}}
+  - General Identified Issues: {{identifiedIssues}}
 
   ---
 
   Now, generate the report in three parts in the requested language ({{language}}):
 
   1.  **Summary:**
-      Provide a brief list of the most significant positive and negative findings from the inspection.
+      Provide a brief list of the most significant positive and negative findings from the inspection. Mention key issues from the 'yellow' and 'red' categories.
 
   2.  **Overall Assessment:**
       Give an overall condition assessment. For Russian use: 'Отличное', 'Хорошее', 'Требует ремонта', 'Не рекомендовано'. For German use: 'Ausgezeichnet', 'Gut', 'Reparaturbedürftig', 'Nicht empfohlen'. For English use: 'Excellent', 'Good', 'Needs Repair', 'Not Recommended'.

@@ -233,10 +233,10 @@ export function InspectionForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-      const { photos, avatarFile, ...restOfValues } = values;
+      const { photos, avatarFile, ...baseValues } = values;
 
       const reportPayload = {
-        ...restOfValues,
+        ...baseValues,
         make: values.make || 'N/A',
         model: values.model || 'N/A',
         year: String(values.year) || 'N/A',
@@ -246,16 +246,18 @@ export function InspectionForm() {
         identifiedIssues: values.identifiedIssues || 'N/A',
         language: values.language || 'de',
         
-        // Pass new assessment data
-        bodyCondition: `${values.body.state}: ${values.body.notes}`,
-        interiorCondition: `${values.interior.state}: ${values.interior.notes}`,
-        tireCondition: `${values.safety.state}: ${values.safety.notes}`, // Mapped to safety
-        brakeCondition: `${values.safety.state}: ${values.safety.notes}`, // Mapped to safety
-        suspensionCondition: `${values.underbody.state}: ${values.underbody.notes}`, // Mapped to underbody
-        mainComponentsCondition: `${values.engineAndTech.state}: ${values.engineAndTech.notes}`,
-        glassAndLighting: `${values.glazing.state}: ${values.glazing.notes}`,
-        documents: `${values.documentsAndProofs.state}: ${values.documentsAndProofs.notes}`,
-        computerDiagnostics: `${values.electrical.state}: ${values.electrical.notes}`,
+        // Pass new assessment data as strings
+        paintwork: `${values.paintwork.state}: ${values.paintwork.notes}`,
+        body: `${values.body.state}: ${values.body.notes}`,
+        interior: `${values.interior.state}: ${values.interior.notes}`,
+        engineBay: `${values.engineBay.state}: ${values.engineBay.notes}`,
+        underbody: `${values.underbody.state}: ${values.underbody.notes}`,
+        engineAndTech: `${values.engineAndTech.state}: ${values.engineAndTech.notes}`,
+        glazing: `${values.glazing.state}: ${values.glazing.notes}`,
+        electrical: `${values.electrical.state}: ${values.electrical.notes}`,
+        driverAssistance: `${values.driverAssistance.state}: ${values.driverAssistance.notes}`,
+        safety: `${values.safety.state}: ${values.safety.notes}`,
+        documentsAndProofs: `${values.documentsAndProofs.state}: ${values.documentsAndProofs.notes}`,
       };
 
       const report = await generateReport(reportPayload);
