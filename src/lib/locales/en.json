@@ -177,3 +177,5 @@
     "vin_decoded_success_title": "VIN Decoded!",
     "vin_decoded_success_desc": "Loaded vehicle data for {make} {model} ({year})."
 }
+
+    

@@ -73,26 +73,25 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     
     const measurements = [];
     const partMappings: Record<string, string> = {
-        [t('part_hood')]: 'Hood',
-        [t('part_roof')]: 'Roof',
-        [t('part_trunk_lid')]: 'Trunk Lid',
-        [t('part_front_left_fender')]: 'Front Left Fender',
-        [t('part_front_left_door')]: 'Front Left Door',
-        [t('part_rear_left_door')]: 'Rear Left Door',
-        [t('part_rear_left_fender')]: 'Rear Left Fender',
-        [t('part_front_right_fender')]: 'Front Right Fender',
-        [t('part_front_right_door')]: 'Front Right Door',
-        [t('part_rear_right_door')]: 'Rear Right Door',
-        [t('part_rear_right_fender')]: 'Rear Right Fender',
+        [t('part_hood').toLowerCase()]: 'Hood',
+        [t('part_roof').toLowerCase()]: 'Roof',
+        [t('part_trunk_lid').toLowerCase()]: 'Trunk Lid',
+        [t('part_front_left_fender').toLowerCase()]: 'Front Left Fender',
+        [t('part_front_left_door').toLowerCase()]: 'Front Left Door',
+        [t('part_rear_left_door').toLowerCase()]: 'Rear Left Door',
+        [t('part_rear_left_fender').toLowerCase()]: 'Rear Left Fender',
+        [t('part_front_right_fender').toLowerCase()]: 'Front Right Fender',
+        [t('part_front_right_door').toLowerCase()]: 'Front Right Door',
+        [t('part_rear_right_door').toLowerCase()]: 'Rear Right Door',
+        [t('part_rear_right_fender').toLowerCase()]: 'Rear Right Fender',
     };
     
-    // Create a regex that includes all part names
     const partNames = Object.keys(partMappings).join('|');
-    const regex = new RegExp(`(${partNames})\\s*:\\s*(\\d+)`, 'gi');
+    const regex = new RegExp(`(${partNames})\\s*[:\\-]?\\s*(\\d+)`, 'gi');
     
     let match;
     while ((match = regex.exec(inspection.paintworkThickness)) !== null) {
-      const partKey = match[1].trim();
+      const partKey = match[1].trim().toLowerCase();
       const partName = partMappings[partKey];
       const value = match[2].trim();
       if (partName) {
@@ -203,7 +202,12 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
   const handleShare = async () => {
      try {
-        const jsonString = JSON.stringify(inspection);
+        const dataToCompress = { ...inspection, photos: inspection.photos.map(({ url, ...photo }) => photo) };
+        if (inspection.avatarUrl) {
+            dataToCompress.avatarUrl = inspection.avatarUrl;
+        }
+        
+        const jsonString = JSON.stringify(dataToCompress);
         const compressed = LZString.compressToEncodedURIComponent(jsonString);
         
         const url = new URL(window.location.origin);
@@ -386,7 +390,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                                 const indicator = getPaintThicknessIndicator(m.value);
                                 return(
                                 <TableRow key={index}>
-                                    <TableCell>{t(`part_${m.part.toLowerCase().replace(/\s+/g, '_').replace(/-/g, '_')}`, m.part)}</TableCell>
+                                    <TableCell>{t(`part_${m.part.toLowerCase().replace(/\s+/g, '_').replace(/-/g, '_')}`)}</TableCell>
                                     <TableCell className="text-right">
                                         <div className={cn("flex items-center justify-end gap-2 font-medium", indicator.color)}>
                                         <span>{m.value} µm</span>
@@ -546,3 +550,5 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
+
+    

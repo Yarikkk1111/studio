@@ -177,3 +177,5 @@
     "vin_decoded_success_title": "FIN entschlüsselt!",
     "vin_decoded_success_desc": "Fahrzeugdaten für {make} {model} ({year}) geladen."
 }
+
+    

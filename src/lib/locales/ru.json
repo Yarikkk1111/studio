@@ -177,3 +177,5 @@
     "vin_decoded_success_title": "VIN расшифрован!",
     "vin_decoded_success_desc": "Загружены данные для {make} {model} ({year})."
 }
+
+    
