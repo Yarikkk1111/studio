@@ -452,5 +452,3 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
-
-    
