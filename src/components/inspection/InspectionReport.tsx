@@ -203,16 +203,14 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
   const handleShare = async () => {
      try {
-        // Create a version of the inspection object without the detailed photos for sharing
-        const sharableInspection = { ...inspection, photos: [] };
-        const jsonString = JSON.stringify(sharableInspection);
+        const jsonString = JSON.stringify(inspection);
         const compressed = LZString.compressToEncodedURIComponent(jsonString);
         
         const url = new URL(window.location.origin);
         url.pathname = '/shared-inspection';
         url.searchParams.set('data', compressed);
 
-        if (url.toString().length > 8000) { // A safeguard against even compressed URLs being too long
+        if (url.toString().length > 8000) { 
              toast({
                 variant: "destructive",
                 title: t('share_error_title'),
@@ -414,7 +412,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                         </div>
                         <div className="flex items-center gap-2">
                             <AlertTriangle className="h-4 w-4 text-red-500" />
-                             <span>{t('legend_filler')} (&gt; 250 µm)</span>
+                             <span>{t('legend_filler')} (> 250 µm)</span>
                         </div>
                     </div>
                 </div>
@@ -548,7 +546,3 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
-
-    
-
-    
