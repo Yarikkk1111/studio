@@ -123,13 +123,13 @@ export function InspectionHistory() {
             <Link href={`/inspection/${inspection.id}`} className="block">
               <Card className="h-full flex flex-col hover:shadow-lg hover:border-primary/50 transition-all duration-200 overflow-hidden">
                 <div className="grid grid-cols-3">
-                    <div className="col-span-1">
+                    <div className="col-span-1 relative">
                        <Image
                           src={inspection.avatarUrl || 'https://placehold.co/400x400.png'}
                           alt={`${inspection.make} ${inspection.model}`}
-                          width={400}
-                          height={400}
-                          className="object-cover w-full h-full"
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 33vw, (max-width: 1200px) 25vw, 20vw"
                           data-ai-hint="car side"
                         />
                     </div>

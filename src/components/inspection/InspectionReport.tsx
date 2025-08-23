@@ -2,6 +2,7 @@
 'use client';
 
 import type { Inspection, Photo } from '@/lib/types';
+import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -192,22 +193,36 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Car className="h-5 w-5 text-primary" />{t('main_info_title')}</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <div>
-                <p className="text-muted-foreground">VIN</p>
-                <p className="font-medium">{inspection.vin || '-'}</p>
+        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+            <div className="md:col-span-1">
+                {inspection.avatarUrl && (
+                    <Image
+                        src={inspection.avatarUrl}
+                        alt={`${inspection.make} ${inspection.model}`}
+                        width={400}
+                        height={300}
+                        className="rounded-lg object-cover w-full aspect-[4/3]"
+                        data-ai-hint="car side"
+                    />
+                )}
             </div>
-             <div>
-                <p className="text-muted-foreground">{t('mileage_label')}</p>
-                <p className="font-medium">{(inspection.mileage || 0).toLocaleString(locale)} km</p>
-            </div>
-            <div>
-                <p className="text-muted-foreground">{t('inspection_date_label')}</p>
-                <p className="font-medium">{inspection.date ? new Date(inspection.date).toLocaleDateString(locale) : '-'}</p>
-            </div>
-             <div>
-                <p className="text-muted-foreground">{t('report_language_label')}</p>
-                <p className="font-medium uppercase">{inspection.language || '-'}</p>
+            <div className="md:col-span-2 grid grid-cols-2 gap-4">
+                <div>
+                    <p className="text-muted-foreground">VIN</p>
+                    <p className="font-medium break-all">{inspection.vin || '-'}</p>
+                </div>
+                <div>
+                    <p className="text-muted-foreground">{t('mileage_label')}</p>
+                    <p className="font-medium">{(inspection.mileage || 0).toLocaleString(locale)} km</p>
+                </div>
+                <div>
+                    <p className="text-muted-foreground">{t('inspection_date_label')}</p>
+                    <p className="font-medium">{inspection.date ? new Date(inspection.date).toLocaleDateString(locale) : '-'}</p>
+                </div>
+                <div>
+                    <p className="text-muted-foreground">{t('report_language_label')}</p>
+                    <p className="font-medium uppercase">{inspection.language || '-'}</p>
+                </div>
             </div>
         </CardContent>
       </Card>
@@ -431,5 +446,3 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
-
-    
