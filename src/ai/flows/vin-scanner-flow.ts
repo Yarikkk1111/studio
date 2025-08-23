@@ -41,7 +41,7 @@ const decodeVinTool = ai.defineTool(
 );
 
 
-export const ScanVinInputSchema = z.object({
+const ScanVinInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
@@ -50,7 +50,7 @@ export const ScanVinInputSchema = z.object({
 });
 export type ScanVinInput = z.infer<typeof ScanVinInputSchema>;
 
-export const ScanVinOutputSchema = z.object({
+const ScanVinOutputSchema = z.object({
     vin: z.string().describe('The 17-character VIN extracted from the image. Should be uppercase letters and numbers only.'),
     vehicleData: VinDataSchema.optional().describe('The decoded data from the VIN, if available.'),
 });
