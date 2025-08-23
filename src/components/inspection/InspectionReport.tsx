@@ -26,9 +26,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
-import LZString from 'lz-string';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import dynamic from 'next/dynamic';
 import { PaintScheme } from './PaintScheme';
 
@@ -46,7 +43,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const { t, language } = useLanguage();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalImage, setModalImage] = useState<Photo | null>(null);
-  const [isExporting, setIsExporting] = useState(false);
 
   const openModal = (photo: Photo) => {
     setModalImage(photo);
@@ -139,107 +135,26 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     window.print();
   };
 
-  const handleExportPdf = async () => {
-    const reportElement = document.getElementById('report-content');
-    if (!reportElement) return;
-
-    setIsExporting(true);
-
-    try {
-        document.body.classList.add('exporting-pdf');
-
-        const canvas = await html2canvas(reportElement, {
-            scale: 2,
-            useCORS: true,
-            onclone: (document) => {
-                const clonedReport = document.getElementById('report-content');
-                if (clonedReport) {
-                    clonedReport.classList.remove('print:shadow-none');
-                    clonedReport.classList.remove('print:bg-white');
-                }
-            }
-        });
-
-        document.body.classList.remove('exporting-pdf');
-
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        const imgWidth = canvas.width;
-        const imgHeight = canvas.height;
-        const ratio = imgWidth / imgHeight;
-        const widthInPdf = pdfWidth;
-        const heightInPdf = widthInPdf / ratio;
-        
-        let heightLeft = heightInPdf;
-        let position = 0;
-        
-        pdf.addImage(imgData, 'PNG', 0, position, widthInPdf, heightInPdf);
-        heightLeft -= pdfHeight;
-
-        while (heightLeft > 0) {
-            position = heightLeft - heightInPdf;
-            pdf.addPage();
-            pdf.addImage(imgData, 'PNG', 0, position, widthInPdf, heightInPdf);
-            heightLeft -= pdfHeight;
-        }
-
-        const fileName = `Inspection-Report-${inspection.make}-${inspection.model}-${new Date(inspection.date).toLocaleDateString('sv-SE')}.pdf`;
-        pdf.save(fileName);
-        
-    } catch (error) {
-        console.error("Error exporting to PDF:", error);
-        toast({
-            variant: "destructive",
-            title: "PDF Export Error",
-            description: "An error occurred while generating the PDF.",
-        });
-    } finally {
-        setIsExporting(false);
-    }
-};
-
   const handleShare = async () => {
+    const url = window.location.href;
+    const shareData = {
+        title: t('share_title', { make: inspection.make, model: inspection.model }),
+        text: t('share_text', {
+            make: inspection.make,
+            model: inspection.model,
+            year: inspection.year.toString(),
+            vin: inspection.vin,
+            assessment: inspection.report.overallAssessment || 'N/A',
+            recommendations: inspection.report.recommendations || 'N/A'
+        }),
+        url: url,
+    };
+
      try {
-        const dataToCompress = { ...inspection, photos: inspection.photos.map(({ url, ...photo }) => photo) };
-        if (inspection.avatarUrl) {
-            dataToCompress.avatarUrl = inspection.avatarUrl;
-        }
-        
-        const jsonString = JSON.stringify(dataToCompress);
-        const compressed = LZString.compressToEncodedURIComponent(jsonString);
-        
-        const url = new URL(window.location.origin);
-        url.pathname = '/shared-inspection';
-        url.searchParams.set('data', compressed);
-
-        if (url.toString().length > 8000) { 
-             toast({
-                variant: "destructive",
-                title: t('share_error_title'),
-                description: t('share_error_desc'),
-            });
-            return;
-        }
-
-        const shareData = {
-            title: t('share_title', { make: inspection.make, model: inspection.model }),
-            text: t('share_text', {
-                make: inspection.make,
-                model: inspection.model,
-                year: inspection.year.toString(),
-                vin: inspection.vin,
-                assessment: inspection.report.overallAssessment || 'N/A',
-                recommendations: inspection.report.recommendations || 'N/A'
-            }),
-            url: url.toString(),
-        };
-
         if (navigator.share) {
             await navigator.share(shareData);
         } else {
-            await navigator.clipboard.writeText(url.toString());
+            await navigator.clipboard.writeText(url);
             toast({
                 title: t('share_copy_title'),
                 description: t('share_copy_desc_url'),
@@ -295,10 +210,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         </div>
         <div className="flex items-center gap-2 no-print">
           <Button variant="outline" onClick={handleShare}><Share2 className="mr-2 h-4 w-4" />{t('share_button')}</Button>
-          <Button variant="outline" onClick={handleExportPdf} disabled={isExporting}>
-            {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
-            {isExporting ? t('pdf_exporting') : t('pdf_export_button')}
-          </Button>
           <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" />{t('print_button')}</Button>
         </div>
       </div>
@@ -550,5 +461,3 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
-
-    
