@@ -1,13 +1,13 @@
 
 'use client';
 
-import type { Inspection, Photo, TrafficLightState, AssessmentCategory } from '@/lib/types';
+import type { Inspection, Photo, TrafficLightState } from '@/lib/types';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Printer, Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, ImageIcon, MessageSquare, Paintbrush, Download, Loader2 } from 'lucide-react';
+import { Share2, Car, Wrench, CheckCircle, AlertTriangle, XCircle, ImageIcon, MessageSquare, Paintbrush, Download, Loader2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   Carousel,
@@ -28,6 +28,10 @@ import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import dynamic from 'next/dynamic';
 import { PaintScheme } from './PaintScheme';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import LZString from 'lz-string';
+
 
 const PhotoWithDefects = dynamic(() => import('./ClientPhotoComponents').then(mod => mod.PhotoWithDefectsClient), {
     ssr: false,
@@ -36,13 +40,15 @@ const PhotoWithDefects = dynamic(() => import('./ClientPhotoComponents').then(mo
 
 interface InspectionReportProps {
   inspection: Inspection;
+  isShared?: boolean;
 }
 
-export function InspectionReport({ inspection }: InspectionReportProps) {
+export function InspectionReport({ inspection, isShared = false }: InspectionReportProps) {
   const { toast } = useToast();
   const { t, language } = useLanguage();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalImage, setModalImage] = useState<Photo | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   const openModal = (photo: Photo) => {
     setModalImage(photo);
@@ -98,9 +104,6 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     return measurements;
   }, [inspection.paintworkThickness, t]);
 
-  if (!inspection) {
-    return null;
-  }
   
   const getBadgeVariant = (assessment?: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
     if (!assessment) return 'outline';
@@ -131,35 +134,79 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     }
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
+  const handleExportPdf = async () => {
+    setIsExporting(true);
+    const reportElement = document.getElementById('report-content');
+    if (!reportElement) {
+        setIsExporting(false);
+        return;
+    }
+
+    try {
+        const canvas = await html2canvas(reportElement, {
+            scale: 2, // Increase resolution
+            useCORS: true, // For external images
+            logging: true,
+            allowTaint: true,
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const imgWidth = pdfWidth;
+        const imgHeight = imgWidth / ratio;
+
+        let heightLeft = imgHeight;
+        let position = 0;
+        
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pdfHeight;
+
+        while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pdfHeight;
+        }
+
+        const fileName = `CarPlusAudit-Report-${inspection.make}-${inspection.model}-${new Date().toISOString().split('T')[0]}.pdf`;
+        pdf.save(fileName);
+
+    } catch (error) {
+        console.error("Error exporting PDF:", error);
+        toast({
+            variant: "destructive",
+            title: t('pdf_export_error_title'),
+            description: t('pdf_export_error_desc'),
+        });
+    } finally {
+        setIsExporting(false);
+    }
+};
 
   const handleShare = async () => {
-    const url = window.location.href;
-    const shareData = {
-        title: t('share_title', { make: inspection.make, model: inspection.model }),
-        text: t('share_text', {
-            make: inspection.make,
-            model: inspection.model,
-            year: inspection.year.toString(),
-            vin: inspection.vin,
-            assessment: inspection.report.overallAssessment || 'N/A',
-            recommendations: inspection.report.recommendations || 'N/A'
-        }),
-        url: url,
-    };
+    try {
+      const json = JSON.stringify(inspection);
+      const compressed = LZString.compressToEncodedURIComponent(json);
+      const url = `${window.location.origin}/shared-report#${compressed}`;
 
-     try {
-        if (navigator.share) {
-            await navigator.share(shareData);
-        } else {
-            await navigator.clipboard.writeText(url);
-            toast({
-                title: t('share_copy_title'),
-                description: t('share_copy_desc_url'),
-            });
-        }
+      if (navigator.share) {
+          await navigator.share({
+              title: t('share_title', { make: inspection.make, model: inspection.model }),
+              text: t('share_text_short', { make: inspection.make, model: inspection.model, year: inspection.year }),
+              url: url,
+          });
+      } else {
+          await navigator.clipboard.writeText(url);
+          toast({
+              title: t('share_copy_title'),
+              description: t('share_copy_desc_url'),
+          });
+      }
     } catch (err) {
         console.error("Error sharing:", err);
         toast({
@@ -169,6 +216,11 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         });
     }
   };
+
+
+  if (!inspection) {
+    return null;
+  }
 
   const locale = language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'ru-RU';
   const report = inspection.report || {};
@@ -202,21 +254,26 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
   return (
     <>
-    <div className="max-w-4xl mx-auto bg-card p-4 sm:p-6 lg:p-8 rounded-lg shadow-lg print:shadow-none print:bg-white" id="report-content">
+    <div className="max-w-4xl mx-auto bg-card p-4 sm:p-6 lg:p-8 rounded-lg shadow-lg" id="report-content">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
         <div>
           <h1 className="text-3xl font-bold font-headline">{inspection.make || ''} {inspection.model || ''}</h1>
           <p className="text-muted-foreground">{t('year_suffix', { year: inspection.year?.toString() || 'N/A' })}</p>
         </div>
-        <div className="flex items-center gap-2 no-print">
-          <Button variant="outline" onClick={handleShare}><Share2 className="mr-2 h-4 w-4" />{t('share_button')}</Button>
-          <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" />{t('print_button')}</Button>
-        </div>
+        {!isShared && (
+            <div className="flex items-center gap-2">
+              <Button variant="outline" onClick={handleShare}><Share2 className="mr-2 h-4 w-4" />{t('share_button')}</Button>
+              <Button onClick={handleExportPdf} disabled={isExporting}>
+                {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                {isExporting ? t('pdf_exporting') : t('pdf_export_button')}
+              </Button>
+            </div>
+        )}
       </div>
       
       <Separator className="my-6" />
 
-      <Card className="mb-6 print:border-none print:shadow-none">
+      <Card className="mb-6">
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Car className="h-5 w-5 text-primary" />{t('main_info_title')}</CardTitle>
         </CardHeader>
@@ -254,7 +311,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         </CardContent>
       </Card>
       
-      <Card className="mb-6 print:border-none print:shadow-none">
+      <Card className="mb-6">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Wrench className="h-5 w-5 text-primary" />{t('condition_assessment_title')}</CardTitle>
         </CardHeader>
@@ -279,7 +336,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
 
       {parsedPaintMeasurements.length > 0 && (
-        <Card className="mb-6 print:border-none print:shadow-none">
+        <Card className="mb-6">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5 text-primary" />{t('paint_thickness_title')}</CardTitle>
             </CardHeader>
@@ -336,7 +393,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       )}
 
 
-       <Card className="mb-6 print:border-none print:shadow-none">
+       <Card className="mb-6">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-primary" />{t('final_report_title')}</CardTitle>
             </CardHeader>
@@ -368,12 +425,12 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
         </Card>
 
       {photos.length > 0 && (
-        <Card className="print:border-none print:shadow-none">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5 text-primary" />{t('photos_label')}</CardTitle>
           </CardHeader>
           <CardContent>
-             <Tabs defaultValue={Object.keys(groupedPhotos)[0]} className="w-full no-print">
+             <Tabs defaultValue={Object.keys(groupedPhotos)[0]} className="w-full">
                 <ScrollArea className="w-full whitespace-nowrap">
                     <TabsList className="inline-flex h-auto">
                         {Object.keys(groupedPhotos).map(catKey => (
@@ -415,46 +472,12 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                     </TabsContent>
                 ))}
              </Tabs>
-             <div className="print-only hidden">
-                {Object.keys(groupedPhotos).map(catKey => (
-                    <div key={`print-${catKey}`} className="mb-6 break-inside-avoid">
-                        <h3 className="font-bold text-lg mb-2 border-b pb-2">{groupedPhotos[catKey].label}</h3>
-                        <div className="grid grid-cols-2 gap-4">
-                            {groupedPhotos[catKey].photos.map((photo) => (
-                                <div key={photo.id} className="p-1 border rounded-lg break-inside-avoid">
-                                     <div className="relative w-full">
-                                        <img src={photo.url} alt={photo.comment || 'Inspection photo'} className="w-full h-auto object-cover rounded-md" />
-                                        {(photo.defects || []).length > 0 && (
-                                            <div className="absolute inset-0">
-                                                {(photo.defects || []).map((defect, i) => (
-                                                    <div 
-                                                        key={i}
-                                                        className="absolute border-2 border-red-500 rounded-full"
-                                                        style={{
-                                                            left: `calc(${defect.x * 100}% - ${defect.radius}px)`,
-                                                            top: `calc(${defect.y * 100}% - ${defect.radius}px)`,
-                                                            width: `${defect.radius * 2}px`,
-                                                            height: `${defect.radius * 2}px`,
-                                                            backgroundColor: 'rgba(255,0,0,0.3)'
-                                                        }}
-                                                    />
-                                                ))}
-                                            </div>
-                                        )}
-                                     </div>
-                                    {photo.comment && <p className="mt-2 text-sm">{photo.comment}</p>}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-            </div>
           </CardContent>
         </Card>
       )}
     </div>
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-4xl p-2 no-print">
+        <DialogContent className="max-w-4xl p-2">
             {modalImage && <img src={modalImage.url} alt={modalImage.comment || ''} className="max-h-[80vh] w-auto mx-auto"/>}
         </DialogContent>
     </Dialog>
