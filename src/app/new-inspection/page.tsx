@@ -1,17 +1,13 @@
 // src/app/new-inspection/page.tsx
-'use client';
-
-import { InspectionForm } from "@/components/inspection/InspectionForm";
+import { InspectionFormWrapper } from "@/components/inspection/InspectionFormWrapper";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { useLanguage } from '@/hooks/use-language';
 
 export default function NewInspectionPage() {
-  const { t } = useLanguage();
-
   return (
     <div>
-      <PageHeader title={t('new_report_title')} subtitle={t('new_report_desc')} />
-      <InspectionForm />
+      {/* PageHeader будет отрендерен на сервере, а форма - на клиенте */}
+      <PageHeader server />
+      <InspectionFormWrapper />
     </div>
   );
 }

@@ -4,14 +4,29 @@
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/hooks/use-language';
 
 interface PageHeaderProps {
-  title: string;
-  subtitle?: string;
+  server?: boolean; // prop to differentiate usage context
 }
 
-export function PageHeader({ title, subtitle }: PageHeaderProps) {
+export function PageHeader({ server = false }: PageHeaderProps) {
   const router = useRouter();
+  const { t } = useLanguage();
+
+  const getTitle = () => {
+    // A bit of a hack to get titles on server-rendered pages
+    // A better solution would involve a more robust routing/metadata solution
+    if (typeof window !== 'undefined') {
+        const pathname = window.location.pathname;
+        if (pathname.includes('/new-inspection')) return { title: t('new_report_title'), subtitle: t('new_report_desc') };
+        if (pathname.includes('/settings')) return { title: t('settings_title'), subtitle: t('settings_subtitle') };
+        if (pathname.includes('/inspection')) return { title: t('report_title') };
+    }
+    return { title: '', subtitle: ''};
+  }
+
+  const { title, subtitle } = getTitle();
 
   return (
     <div className="flex items-center gap-4 mb-8">
