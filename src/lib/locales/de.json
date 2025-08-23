@@ -88,6 +88,8 @@
     "report_language_placeholder": "Sprache auswählen...",
     "share_button": "Teilen",
     "print_button": "Drucken",
+    "pdf_export_button": "Als PDF exportieren",
+    "pdf_exporting": "Exportieren...",
     "share_title": "Inspektionsbericht {make} {model}",
     "share_text": "Inspektionsbericht: {make} {model} {year} (FIN: {vin}).\n\nBewertung: {assessment}.\n\nEmpfehlungen: {recommendations}",
     "share_copy_title": "Kopiert!",

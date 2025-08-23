@@ -88,6 +88,8 @@
     "report_language_placeholder": "Выберите язык...",
     "share_button": "Поделиться",
     "print_button": "Распечатать",
+    "pdf_export_button": "Экспорт в PDF",
+    "pdf_exporting": "Экспорт...",
     "share_title": "Отчет об осмотре {make} {model}",
     "share_text": "Отчет об осмотре: {make} {model} {year} г.в. (VIN: {vin}).\n\nОценка: {assessment}.\n\nРекомендации: {recommendations}",
     "share_copy_title": "Скопировано!",

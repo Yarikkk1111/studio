@@ -67,6 +67,11 @@
   }
 }
 
+.exporting-pdf {
+  background-color: white !important;
+  color: black !important;
+}
+
 @media print {
   body {
     background-color: white !important;
