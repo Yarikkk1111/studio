@@ -85,19 +85,22 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   
   const getConditionIcon = (condition?: string) => {
       if (!condition) return null;
+  
+      const conditionKeyMap: { [key: string]: string[] } = {
+        good: ['отличное', 'excellent', 'ausgezeichnet', 'хорошее', 'good', 'gut'],
+        attention: ['требуется внимание', 'needs attention', 'benötigt aufmerksamkeit'],
+        bad: ['требуется замена', 'needs replacement', 'muss ersetzt werden', 'слышен шум от двигателя', 'engine noise', 'motorgeräusch']
+      }
+      
       const lowerCaseCondition = condition.toLowerCase();
-  
-      const good = ['отличное', 'excellent', 'ausgezeichnet', 'хорошее', 'good', 'gut'];
-      const attention = ['требуется внимание', 'needs attention', 'benötigt aufmerksamkeit'];
-      const bad = ['требуется замена', 'needs replacement', 'muss ersetzt werden', 'слышен шум от двигателя', 'engine noise', 'motorgeräusch'];
-  
-      if (good.some(term => lowerCaseCondition.includes(term))) {
+
+      if (conditionKeyMap.good.some(term => lowerCaseCondition.includes(term))) {
           return <CheckCircle className="h-5 w-5 text-green-600" />;
       }
-      if (attention.some(term => lowerCaseCondition.includes(term))) {
+      if (conditionKeyMap.attention.some(term => lowerCaseCondition.includes(term))) {
           return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
       }
-      if (bad.some(term => lowerCaseCondition.includes(term))) {
+      if (conditionKeyMap.bad.some(term => lowerCaseCondition.includes(term))) {
           return <XCircle className="h-5 w-5 text-red-600" />;
       }
       return null;

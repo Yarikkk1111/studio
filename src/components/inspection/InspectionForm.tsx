@@ -88,11 +88,11 @@ export function InspectionForm() {
   const { t, language } = useLanguage();
 
   const conditionOptions = [
-    t('condition_excellent'),
-    t('condition_good'),
-    t('condition_needs_attention'),
-    t('condition_needs_replacement'),
-    t('condition_engine_noise'),
+    { value: 'condition_excellent', label: t('condition_excellent') },
+    { value: 'condition_good', label: t('condition_good') },
+    { value: 'condition_needs_attention', label: t('condition_needs_attention') },
+    { value: 'condition_needs_replacement', label: t('condition_needs_replacement') },
+    { value: 'condition_engine_noise', label: t('condition_engine_noise') },
   ];
 
   const languageOptions = [
@@ -342,7 +342,9 @@ export function InspectionForm() {
                               <FormLabel>{conditionLabels[key]}</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
                                   <FormControl><SelectTrigger><SelectValue placeholder={t('condition_placeholder')} /></SelectTrigger></FormControl>
-                                  <SelectContent>{conditionOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent>
+                                  <SelectContent>
+                                    {conditionOptions.map(opt => <SelectItem key={opt.value} value={opt.label}>{opt.label}</SelectItem>)}
+                                  </SelectContent>
                               </Select>
                               <FormMessage />
                           </FormItem>
