@@ -51,7 +51,7 @@ export interface Inspection {
   documentsAndProofs: AssessmentCategory; // Fahrzeugpapiere & Nachweise
   
   // Kept for detailed measurements
-  paintMeasurements: PaintMeasurement[];
+  paintworkThickness: string;
   
   // Consolidated into new system, but can keep for extra notes
   identifiedIssues: string;
@@ -65,3 +65,5 @@ export interface Inspection {
   };
   language: string; 
 }
+
+    

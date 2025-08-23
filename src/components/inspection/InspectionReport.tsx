@@ -68,6 +68,41 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     }, {} as Record<string, { label: string; photos: Photo[] }>);
   }, [inspection.photos, t]);
 
+  const parsedPaintMeasurements = useMemo(() => {
+    if (!inspection.paintworkThickness) return [];
+    
+    const measurements = [];
+    const partMappings: Record<string, string> = {
+        [t('part_hood')]: 'Hood',
+        [t('part_roof')]: 'Roof',
+        [t('part_trunk_lid')]: 'Trunk Lid',
+        [t('part_front_left_fender')]: 'Front Left Fender',
+        [t('part_front_left_door')]: 'Front Left Door',
+        [t('part_rear_left_door')]: 'Rear Left Door',
+        [t('part_rear_left_fender')]: 'Rear Left Fender',
+        [t('part_front_right_fender')]: 'Front Right Fender',
+        [t('part_front_right_door')]: 'Front Right Door',
+        [t('part_rear_right_door')]: 'Rear Right Door',
+        [t('part_rear_right_fender')]: 'Rear Right Fender',
+    };
+    
+    // Create a regex that includes all part names
+    const partNames = Object.keys(partMappings).join('|');
+    const regex = new RegExp(`(${partNames})\\s*:\\s*(\\d+)`, 'gi');
+    
+    let match;
+    while ((match = regex.exec(inspection.paintworkThickness)) !== null) {
+      const partKey = match[1].trim();
+      const partName = partMappings[partKey];
+      const value = match[2].trim();
+      if (partName) {
+         measurements.push({ part: partName, value });
+      }
+    }
+    
+    return measurements;
+  }, [inspection.paintworkThickness, t]);
+
   if (!inspection) {
     return null;
   }
@@ -210,10 +245,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
   const locale = language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'ru-RU';
   const report = inspection.report || {};
   const photos = inspection.photos || [];
-  const paintMeasurements = Array.isArray(inspection.paintMeasurements) 
-    ? inspection.paintMeasurements 
-    : [];
-
+  
   const assessmentCategories = [
     { key: 'paintwork', category: inspection.paintwork },
     { key: 'body', category: inspection.body },
@@ -322,7 +354,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       </Card>
 
 
-      {paintMeasurements.filter(m => m.value && m.value.trim() !== '').length > 0 && (
+      {parsedPaintMeasurements.length > 0 && (
         <Card className="mb-6 print:border-none print:shadow-none">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5 text-primary" />{t('paint_thickness_title')}</CardTitle>
@@ -330,7 +362,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
             <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                     <div className='flex justify-center items-center'>
-                        <PaintScheme measurements={paintMeasurements} />
+                        <PaintScheme measurements={parsedPaintMeasurements} />
                     </div>
                     <div>
                         <Table>
@@ -341,11 +373,11 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {paintMeasurements.filter(m => m.value && m.value.trim() !== '').map((m, index) => {
+                            {parsedPaintMeasurements.map((m, index) => {
                                 const indicator = getPaintThicknessIndicator(m.value);
                                 return(
                                 <TableRow key={index}>
-                                    <TableCell>{t(`part_${m.part.toLowerCase().replace(/\s+/g, '_')}`, m.part)}</TableCell>
+                                    <TableCell>{t(`part_${m.part.toLowerCase().replace(/\s+/g, '_').replace(/-/g, '_')}`, m.part)}</TableCell>
                                     <TableCell className="text-right">
                                         <div className={cn("flex items-center justify-end gap-2 font-medium", indicator.color)}>
                                         <span>{m.value} µm</span>
@@ -505,3 +537,5 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
+
+    

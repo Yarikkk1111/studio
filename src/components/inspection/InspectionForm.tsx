@@ -2,7 +2,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -28,14 +28,12 @@ import { useToast } from '@/hooks/use-toast';
 import { PhotoUploader } from './PhotoUploader';
 import { generateReport } from '@/ai/flows/report-generator';
 import { identifyCar } from '@/ai/flows/identify-car-flow';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { Inspection, Photo, AssessmentCategory } from '@/lib/types';
+import type { Inspection, Photo } from '@/lib/types';
 import { saveInspection } from '@/lib/storage';
 import { useLanguage } from '@/hooks/use-language';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AvatarUploader } from './AvatarUploader';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
-import { cn } from '@/lib/utils';
 
 const photoSchema = z.object({
   file: z.any().refine(file => file instanceof File, "File is required.").optional(),
@@ -45,11 +43,6 @@ const photoSchema = z.object({
       y: z.number(),
       radius: z.number(),
   })).optional()
-});
-
-const paintMeasurementSchema = z.object({
-  part: z.string(),
-  value: z.string(),
 });
 
 const assessmentCategorySchema = z.object({
@@ -76,7 +69,7 @@ const formSchema = z.object({
   safety: assessmentCategorySchema,
   documentsAndProofs: assessmentCategorySchema,
 
-  paintMeasurements: z.array(paintMeasurementSchema).optional(),
+  paintworkThickness: z.string().optional(),
   identifiedIssues: z.string().optional(),
   language: z.string().optional(),
   avatarFile: z.any().optional(),
@@ -106,22 +99,6 @@ export function InspectionForm() {
       { value: 'en', label: 'English' },
   ]
 
-  const carParts = [
-      t('part_hood'),
-      t('part_roof'),
-      t('part_trunk_lid'),
-      t('part_front_bumper'),
-      t('part_rear_bumper'),
-      t('part_front_left_fender'),
-      t('part_front_left_door'),
-      t('part_rear_left_door'),
-      t('part_rear_left_fender'),
-      t('part_front_right_fender'),
-      t('part_front_right_door'),
-      t('part_rear_right_door'),
-      t('part_rear_right_fender'),
-  ];
-  
   const photoCategories = [
     { value: 'general', label: t('photo_cat_general') },
     { value: 'body', label: t('photo_cat_body') },
@@ -156,7 +133,7 @@ export function InspectionForm() {
       year: undefined,
       vin: '',
       mileage: undefined,
-      paintMeasurements: carParts.map(part => ({ part, value: '' })),
+      paintworkThickness: '',
       identifiedIssues: '',
       language: language,
       avatarFile: null,
@@ -175,11 +152,6 @@ export function InspectionForm() {
       safety: { state: 'green', notes: '' },
       documentsAndProofs: { state: 'green', notes: '' },
     },
-  });
-
-  const { fields } = useFieldArray({
-    control: form.control,
-    name: "paintMeasurements",
   });
 
   const fileToDataUrl = (file: File): Promise<string> => {
@@ -240,11 +212,6 @@ export function InspectionForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-      const paintworkThickness = (values.paintMeasurements || [])
-          .filter(m => m.value && m.value.trim() !== '')
-          .map(m => `${m.part}: ${m.value}`)
-          .join('; ');
-      
       const { photos, avatarFile, ...restOfValues } = values;
 
       const reportPayload = {
@@ -254,7 +221,7 @@ export function InspectionForm() {
         year: String(values.year) || 'N/A',
         vin: values.vin || 'N/A',
         mileage: values.mileage || 0,
-        paintworkThickness: paintworkThickness || 'N/A',
+        paintworkThickness: values.paintworkThickness || 'N/A',
         identifiedIssues: values.identifiedIssues || 'N/A',
         language: values.language || 'de',
         
@@ -317,7 +284,7 @@ export function InspectionForm() {
         safety: values.safety,
         documentsAndProofs: values.documentsAndProofs,
 
-        paintMeasurements: values.paintMeasurements || [],
+        paintworkThickness: values.paintworkThickness || '',
         identifiedIssues: values.identifiedIssues || 'N/A',
         photos: processedPhotos,
         avatarUrl,
@@ -420,7 +387,7 @@ export function InspectionForm() {
             <CardContent className="space-y-6">
                 <div className="space-y-8">
                     {assessmentFields.map(({ name, label }) => (
-                        <div key={name} className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-6">
+                        <div key={name} className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-6 first:pt-0 first:border-none">
                             <h3 className="text-base font-semibold md:col-span-3">{label}</h3>
                             <div className="md:col-span-1">
                                  <FormField
@@ -479,39 +446,15 @@ export function InspectionForm() {
         <Card>
           <CardHeader>
             <CardTitle>{t('paint_thickness_title')}</CardTitle>
+             <FormDescription>{t('paint_thickness_desc')}</FormDescription>
           </CardHeader>
           <CardContent>
-             <Card>
-               <Table>
-                  <TableHeader>
-                      <TableRow>
-                          <TableHead className="w-[200px]">{t('part_header')}</TableHead>
-                          <TableHead>{t('thickness_header')}</TableHead>
-                      </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                      {fields.map((field, index) => (
-                          <TableRow key={field.id}>
-                              <TableCell className="font-medium">{field.part}</TableCell>
-                              <TableCell>
-                                  <FormField
-                                      control={form.control}
-                                      name={`paintMeasurements.${index}.value`}
-                                      render={({ field }) => (
-                                          <FormItem>
-                                              <FormControl>
-                                                  <Input placeholder="e.g. 110 µm" {...field} />
-                                              </FormControl>
-                                              <FormMessage />
-                                          </FormItem>
-                                      )}
-                                  />
-                              </TableCell>
-                          </TableRow>
-                      ))}
-                  </TableBody>
-               </Table>
-             </Card>
+            <FormField name="paintworkThickness" control={form.control} render={({ field }) => (
+                <FormItem>
+                    <FormControl><Textarea rows={5} placeholder={t('paint_thickness_placeholder')} {...field} /></FormControl>
+                    <FormMessage />
+                </FormItem>
+            )} />
           </CardContent>
         </Card>
 
@@ -596,3 +539,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    

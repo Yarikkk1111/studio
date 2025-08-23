@@ -41,8 +41,7 @@ export function PaintScheme({ measurements }: PaintSchemeProps) {
   const { t } = useLanguage();
   
   const findValue = (key: string) => {
-    const partName = t(`part_${key.toLowerCase().replace(/\s+/g, '_')}`);
-    const measurement = measurements.find(m => t(`part_${m.part.toLowerCase().replace(/\s+/g, '_')}`) === partName);
+    const measurement = measurements.find(m => m.part.toLowerCase() === key.toLowerCase());
     return measurement?.value;
   }
 
@@ -78,3 +77,5 @@ export function PaintScheme({ measurements }: PaintSchemeProps) {
     </div>
   );
 }
+
+    

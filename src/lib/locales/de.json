@@ -19,6 +19,8 @@
     "mileage_label": "Kilometerstand (km)",
     "condition_assessment_title": "Zustandsbewertung (Ampel-System)",
     "paint_thickness_title": "Lackschichtdickenmessung",
+    "paint_thickness_desc": "Geben Sie hier die Messergebnisse in freiem Text ein, z.B. 'Motorhaube: 120; Dach: 110'. Die Werte werden automatisch auf der schematischen Darstellung im Bericht angezeigt.",
+    "paint_thickness_placeholder": "z.B. Motorhaube: 110; Dach: 105; Vordere linke Tür: 180 (nachlackiert)...",
     "part_header": "Teil",
     "thickness_header": "Dicke (µm)",
     "issues_and_photos_title": "Zusätzliche Anmerkungen und Fotos",
@@ -164,3 +166,5 @@
     "cat_desc_documentsAndProofs_yellow": "Unvollständig, Serviceintervalle nicht lückenlos, HU/AU bald fällig.",
     "cat_desc_documentsAndProofs_red": "Fehlende Dokumente, keine Wartungshistorie, HU/AU abgelaufen."
 }
+
+    

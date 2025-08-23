@@ -19,6 +19,8 @@
     "mileage_label": "Mileage (km)",
     "condition_assessment_title": "Condition Assessment (Traffic Light System)",
     "paint_thickness_title": "Paint Thickness Measurement",
+    "paint_thickness_desc": "Enter the measurement results here in free text, e.g., 'Hood: 120; Roof: 110'. The values will be automatically displayed on the schematic diagram in the report.",
+    "paint_thickness_placeholder": "e.g. Hood: 110; Roof: 105; Front left door: 180 (repainted)...",
     "part_header": "Part",
     "thickness_header": "Thickness (µm)",
     "issues_and_photos_title": "Additional Notes and Photos",
@@ -164,3 +166,5 @@
     "cat_desc_documentsAndProofs_yellow": "Incomplete, service intervals not seamless, inspection due soon.",
     "cat_desc_documentsAndProofs_red": "Missing documents, no maintenance history, expired inspection."
 }
+
+    
