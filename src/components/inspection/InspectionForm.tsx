@@ -454,7 +454,7 @@ export function InspectionForm() {
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={t('report_language_placeholder')} />
-                      </Trigger>
+                      </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {languageOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
