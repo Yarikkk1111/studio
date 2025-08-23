@@ -412,7 +412,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
                         </div>
                         <div className="flex items-center gap-2">
                             <AlertTriangle className="h-4 w-4 text-red-500" />
-                             <span>{t('legend_filler')} (> 250 µm)</span>
+                             <span>{t('legend_filler')} (&gt; 250 µm)</span>
                         </div>
                     </div>
                 </div>
