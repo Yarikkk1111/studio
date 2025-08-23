@@ -27,10 +27,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import LZString from 'lz-string';
-import dynamic from 'next/dynamic';
-import { PaintScheme } from './PaintScheme';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import dynamic from 'next/dynamic';
+import { PaintScheme } from './PaintScheme';
 
 const PhotoWithDefects = dynamic(() => import('./ClientPhotoComponents').then(mod => mod.PhotoWithDefectsClient), {
     ssr: false,
@@ -203,12 +203,23 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
 
   const handleShare = async () => {
      try {
-        const jsonString = JSON.stringify(inspection);
+        // Create a version of the inspection object without the detailed photos for sharing
+        const sharableInspection = { ...inspection, photos: [] };
+        const jsonString = JSON.stringify(sharableInspection);
         const compressed = LZString.compressToEncodedURIComponent(jsonString);
         
         const url = new URL(window.location.origin);
         url.pathname = '/shared-inspection';
         url.searchParams.set('data', compressed);
+
+        if (url.toString().length > 8000) { // A safeguard against even compressed URLs being too long
+             toast({
+                variant: "destructive",
+                title: t('share_error_title'),
+                description: t('share_error_desc'),
+            });
+            return;
+        }
 
         const shareData = {
             title: t('share_title', { make: inspection.make, model: inspection.model }),
@@ -537,5 +548,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
     </>
   );
 }
+
+    
 
     
