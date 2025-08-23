@@ -187,14 +187,23 @@ export function InspectionForm() {
     try {
         const photoDataUri = await fileToDataUrl(avatarFile);
         const result = await identifyCar({ photoDataUri });
+
+        if (!result.isCar) {
+            toast({
+                variant: "destructive",
+                title: t('ai_identify_not_a_car_title'),
+                description: t('ai_identify_not_a_car_desc'),
+            });
+            return;
+        }
         
-        if (result.make) form.setValue('make', result.make, { shouldValidate: true });
-        if (result.model) form.setValue('model', result.model, { shouldValidate: true });
-        if (result.year) form.setValue('year', result.year, { shouldValidate: true });
+        if (result.make && result.make !== 'N/A') form.setValue('make', result.make, { shouldValidate: true });
+        if (result.model && result.model !== 'N/A') form.setValue('model', result.model, { shouldValidate: true });
+        if (result.year && result.year !== 0) form.setValue('year', result.year, { shouldValidate: true });
 
         toast({
             title: t('ai_identify_success_title'),
-            description: t('ai_identify_success_desc', { make: result.make, model: result.model }),
+            description: t('ai_identify_success_desc', { make: result.make, model: result.model, confidence: result.confidence }),
         });
 
     } catch (error) {

@@ -123,5 +123,7 @@
     "ai_identify_no_photo_title": "Foto erforderlich",
     "ai_identify_no_photo_desc": "Bitte laden Sie zuerst ein Hauptfoto des Autos hoch.",
     "ai_identify_success_title": "Auto erkannt!",
-    "ai_identify_success_desc": "Felder wurden ausgefüllt: {make} {model}."
+    "ai_identify_success_desc": "Felder wurden ausgefüllt: {make} {model}. Vertrauen: {confidence}.",
+    "ai_identify_not_a_car_title": "Kein Auto gefunden",
+    "ai_identify_not_a_car_desc": "Die KI konnte auf dem Foto kein Auto erkennen. Bitte versuchen Sie ein anderes Bild."
 }

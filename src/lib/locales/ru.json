@@ -123,5 +123,7 @@
     "ai_identify_no_photo_title": "Нужно фото",
     "ai_identify_no_photo_desc": "Пожалуйста, сначала загрузите главное фото автомобиля.",
     "ai_identify_success_title": "Автомобиль распознан!",
-    "ai_identify_success_desc": "Заполнены поля для: {make} {model}."
+    "ai_identify_success_desc": "Заполнены поля для: {make} {model}. Уверенность: {confidence}.",
+    "ai_identify_not_a_car_title": "Машина не найдена",
+    "ai_identify_not_a_car_desc": "ИИ не смог распознать автомобиль на фото. Пожалуйста, попробуйте другое изображение."
 }

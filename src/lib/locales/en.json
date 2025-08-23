@@ -123,5 +123,7 @@
     "ai_identify_no_photo_title": "Photo Required",
     "ai_identify_no_photo_desc": "Please upload a main photo of the car first.",
     "ai_identify_success_title": "Car Identified!",
-    "ai_identify_success_desc": "Fields have been filled for: {make} {model}."
+    "ai_identify_success_desc": "Fields have been filled for: {make} {model}. Confidence: {confidence}.",
+    "ai_identify_not_a_car_title": "Not a Car",
+    "ai_identify_not_a_car_desc": "The AI could not detect a car in the photo. Please try another image."
 }

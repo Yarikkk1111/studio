@@ -22,9 +22,11 @@ const IdentifyCarInputSchema = z.object({
 export type IdentifyCarInput = z.infer<typeof IdentifyCarInputSchema>;
 
 const IdentifyCarOutputSchema = z.object({
-    make: z.string().describe('The make of the identified car (e.g., "Volkswagen").'),
-    model: z.string().describe('The model of the identified car (e.g., "Golf").'),
-    year: z.number().describe('The estimated year of manufacture for the identified car (e.g., 2018).'),
+    isCar: z.boolean().describe('Whether the image is determined to be a car.'),
+    make: z.string().describe('The make of the identified car (e.g., "Volkswagen"). Set to "N/A" if not a car or not identifiable.'),
+    model: z.string().describe('The model of the identified car (e.g., "Golf"). Set to "N/A" if not a car or not identifiable.'),
+    year: z.number().describe('The estimated year of manufacture for the identified car (e.g., 2018). Set to 0 if not a car or not identifiable.'),
+    confidence: z.string().describe('The confidence level of the identification (e.g., "High", "Medium", "Low").'),
 });
 export type IdentifyCarOutput = z.infer<typeof IdentifyCarOutputSchema>;
 
@@ -33,9 +35,13 @@ const identifyCarPrompt = ai.definePrompt({
   name: 'identifyCarPrompt',
   input: {schema: IdentifyCarInputSchema},
   output: {schema: IdentifyCarOutputSchema},
-  prompt: `You are an expert in car identification. Analyze the provided image and identify the car's make, model, and year of manufacture.
+  prompt: `You are an expert in car identification. Your task is to analyze the provided image.
 
-Provide only the make, model, and year.
+1.  First, determine if the image actually contains a car. If it does not, set the isCar field to false and all other fields to their "not applicable" values (e.g., "N/A" for strings, 0 for numbers).
+2.  If the image contains a car, identify its make, model, and estimated year of manufacture.
+3.  Provide a confidence level for your identification (High, Medium, or Low). If you are uncertain, state "Low" confidence.
+
+Provide only the JSON output based on the schema.
 
 Photo: {{media url=photoDataUri}}`,
 });
