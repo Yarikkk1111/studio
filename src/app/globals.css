@@ -75,6 +75,8 @@ body {
   body {
     background-color: white !important;
     color: black !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .no-print {
     display: none !important;
@@ -90,5 +92,9 @@ body {
   }
   .print\:bg-white {
     background-color: white !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
   }
 }

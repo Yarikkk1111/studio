@@ -424,7 +424,7 @@ export function InspectionReport({ inspection }: InspectionReportProps) {
       )}
     </div>
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-4xl p-2">
+        <DialogContent className="max-w-4xl p-2 no-print">
             {modalImage && <img src={modalImage.url} alt={modalImage.comment || ''} className="max-h-[80vh] w-auto mx-auto"/>}
         </DialogContent>
     </Dialog>
