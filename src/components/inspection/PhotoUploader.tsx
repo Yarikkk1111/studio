@@ -14,6 +14,7 @@ import dynamic from 'next/dynamic';
 
 const PhotoEditor = dynamic(() => import('./ClientPhotoComponents').then(mod => mod.PhotoEditorClient), {
     ssr: false,
+    loading: () => <Button variant="outline" size="sm" className="w-full" disabled>Loading Editor...</Button>
 });
 
 
