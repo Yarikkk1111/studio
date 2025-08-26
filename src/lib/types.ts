@@ -12,7 +12,6 @@ export interface Photo {
   comment: string;
   category: string;
   categoryLabel: string;
-  'data-ai-hint'?: string;
   defects?: DefectMark[];
 }
 
