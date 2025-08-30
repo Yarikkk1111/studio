@@ -30,7 +30,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" suppressHydrationWarning className={`${inter.variable}`}>
-      <head />
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+      </head>
       <body>
         <ThemeProvider
             attribute="class"

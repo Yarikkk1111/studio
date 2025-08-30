@@ -1,31 +1,32 @@
 {
-    "name": "CarPlusAudit",
-    "short_name": "CarPlusAudit",
-    "description": "Приложение для проверки подержанных автомобилей",
-    "start_url": "/",
-    "display": "standalone",
-    "background_color": "#191919",
-    "theme_color": "#191919",
-    "icons": [
-        {
-            "src": "/icons/icon-192x192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/icon-256x256.png",
-            "sizes": "256x256",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/icon-384x384.png",
-            "sizes": "384x384",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/icon-512x512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        }
-    ]
+  "theme_color": "#3F51B5",
+  "background_color": "#F5F5F5",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "name": "CarPlusAudit",
+  "short_name": "CarPlusAudit",
+  "description": "Приложение для проверки подержанных автомобилей",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-256x256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
