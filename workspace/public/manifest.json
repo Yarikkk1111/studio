@@ -1,0 +1,10 @@
+{
+  "name": "CarPlusAudit",
+  "short_name": "CarPlusAudit",
+  "description": "Приложение для проверки подержанных автомобилей",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#191919",
+  "theme_color": "#3F51B5",
+  "orientation": "portrait-primary"
+}
