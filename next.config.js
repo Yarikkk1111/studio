@@ -23,6 +23,12 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'storage.googleapis.com',
+        port: '',
+        pathname: '/gcp-project-us-central1-14092024-0314-19a/gcs-bucket-gcp-project-us-central1-14092024-0314-19a-3211/**',
+      },
     ],
   },
 };

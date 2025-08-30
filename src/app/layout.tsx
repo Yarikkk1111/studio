@@ -21,6 +21,9 @@ export const metadata: Metadata = {
     { media: '(prefers-color-scheme: light)', color: '#F5F5F5' },
     { media: '(prefers-color-scheme: dark)', color: '#191919' },
   ],
+   icons: {
+    apple: "/icons/icon-192x192.png",
+  },
 };
 
 export default function RootLayout({
