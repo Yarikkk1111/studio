@@ -25,9 +25,9 @@ export const initialInspections: Inspection[] = [
     identifiedIssues: 'Задние шины изношены. Небольшая царапина на заднем бампере.',
     avatarUrl: 'https://placehold.co/400x400.png',
     photos: [
-      { id: 'p0', url: 'https://placehold.co/400x400.png', comment: 'Общий вид автомобиля', 'data-ai-hint': 'car side', category: 'general', categoryLabel: 'Общее' },
-      { id: 'p1', url: 'https://placehold.co/600x400.png', comment: 'Царапина на заднем бампере', 'data-ai-hint': 'car scratch', category: 'body', categoryLabel: 'Кузов' },
-      { id: 'p2', url: 'https://placehold.co/600x400.png', comment: 'Изношенная задняя шина', 'data-ai-hint': 'worn tire', category: 'tires', categoryLabel: 'Шины' },
+      { id: 'p0', url: 'https://placehold.co/400x400.png', comment: 'Общий вид автомобиля', category: 'general', categoryLabel: 'Общее' },
+      { id: 'p1', url: 'https://placehold.co/600x400.png', comment: 'Царапина на заднем бампере', category: 'body', categoryLabel: 'Кузов' },
+      { id: 'p2', url: 'https://placehold.co/600x400.png', comment: 'Изношенная задняя шина', category: 'tires', categoryLabel: 'Шины' },
     ],
     report: {
       summary: 'Автомобиль в хорошем техническом состоянии, за исключением изношенных задних шин. Кузов и салон в отличном состоянии для своего пробега.',
@@ -59,7 +59,7 @@ export const initialInspections: Inspection[] = [
     identifiedIssues: 'Проблем не обнаружено.',
     avatarUrl: 'https://placehold.co/400x400.png',
     photos: [
-       { id: 'p3', url: 'https://placehold.co/400x400.png', comment: 'BMW X5, общий вид', 'data-ai-hint': 'suv car', category: 'general', categoryLabel: 'Общее' },
+       { id: 'p3', url: 'https://placehold.co/400x400.png', comment: 'BMW X5, общий вид', category: 'general', categoryLabel: 'Общее' },
     ],
     report: {
       summary: 'Автомобиль в идеальном состоянии. Никаких проблем не обнаружено. Все системы работают исправно.',

@@ -448,7 +448,7 @@ export function InspectionReport({ inspection, isShared = false }: InspectionRep
                                     <CarouselItem key={photo.id} className="md:basis-1/2 lg:basis-1/3">
                                         <div className="p-1">
                                             <Card>
-                                                <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-lg cursor-pointer" onClick={() => openModal(photo)}>
+                                                <CardContent className="flex flex-col aspect-video items-center justify-center p-0 overflow-hidden rounded-t-lg">
                                                     <PhotoWithDefects photo={photo} onClick={() => openModal(photo)} />
                                                 </CardContent>
                                                 <div className="p-4 text-sm min-h-[64px]">
@@ -478,7 +478,7 @@ export function InspectionReport({ inspection, isShared = false }: InspectionRep
     </div>
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-4xl p-2">
-            {modalImage && <img src={modalImage.url} alt={modalImage.comment || ''} className="max-h-[80vh] w-auto mx-auto"/>}
+            {modalImage && <Image src={modalImage.url} alt={modalImage.comment || ''} width={1280} height={720} className="max-h-[80vh] w-auto mx-auto object-contain"/>}
         </DialogContent>
     </Dialog>
     </>

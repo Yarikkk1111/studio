@@ -2,8 +2,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Stage, Layer, Image, Circle } from 'react-konva';
-import type Konva from 'konva';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import type { DefectMark, Photo } from '@/lib/types';
@@ -15,65 +14,25 @@ export interface PhotoWithDefectsProps {
 }
 
 export function PhotoWithDefectsClient({ photo, onClick }: PhotoWithDefectsProps) {
-    const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
-    const [img, setImg] = useState<HTMLImageElement | null>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const image = new window.Image();
-        image.src = photo.url;
-        image.onload = () => {
-            setImg(image);
-        };
-    }, [photo.url]);
-
-    useEffect(() => {
-        const handleResize = () => {
-            if (img && containerRef.current) {
-                const containerWidth = containerRef.current.offsetWidth;
-                if (containerWidth > 0) {
-                    const scale = containerWidth / img.width;
-                    setImageSize({ width: containerWidth, height: img.height * scale });
-                }
-            }
-        }
-        
-        handleResize();
-        window.addEventListener('resize', handleResize);
-        
-        const resizeObserver = new ResizeObserver(handleResize);
-        if (containerRef.current) {
-            resizeObserver.observe(containerRef.current);
-        }
-
-        return () => {
-            window.removeEventListener('resize', handleResize)
-            if (containerRef.current) {
-                resizeObserver.unobserve(containerRef.current);
-            }
-        }
-    }, [img]);
-
-    if (!img) return <div className="aspect-video w-full bg-muted animate-pulse rounded-lg" />;
-
     return (
-        <div ref={containerRef} className="relative w-full" onClick={onClick}>
-            <Stage width={imageSize.width} height={imageSize.height}>
-                <Layer>
-                    <Image image={img} width={imageSize.width} height={imageSize.height} />
-                    {(photo.defects || []).map((defect, i) => (
-                        <Circle
-                            key={i}
-                            x={defect.x * imageSize.width}
-                            y={defect.y * imageSize.height}
-                            radius={defect.radius}
-                            fill="rgba(255,0,0,0.5)"
-                            stroke="red"
-                            strokeWidth={2}
-                        />
-                    ))}
-                </Layer>
-            </Stage>
+        <div className="relative w-full aspect-video cursor-pointer" onClick={onClick}>
+            <Image 
+                src={photo.url} 
+                alt={photo.comment || 'Defect photo'} 
+                fill
+                className="object-cover rounded-t-lg"
+                sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+            />
+            {(photo.defects || []).map((defect, i) => (
+                <div
+                    key={i}
+                    className="absolute w-8 h-8 rounded-full bg-red-500/50 border-2 border-red-600 -translate-x-1/2 -translate-y-1/2"
+                    style={{
+                        left: `${defect.x * 100}%`,
+                        top: `${defect.y * 100}%`,
+                    }}
+                />
+            ))}
         </div>
     );
 };
@@ -90,40 +49,26 @@ export interface PhotoEditorProps {
 export function PhotoEditorClient({ isOpen, onClose, imageUrl, initialDefects, onSave }: PhotoEditorProps) {
   const { t } = useLanguage();
   const [defects, setDefects] = useState<DefectMark[]>(initialDefects);
-  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
-  const containerRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<Konva.Stage>(null);
-  const [img, setImg] = useState<HTMLImageElement | null>(null);
-
-
+  const imageContainerRef = useRef<HTMLDivElement>(null);
+  
   useEffect(() => {
     if (isOpen) {
-      const image = new window.Image();
-      image.src = imageUrl;
-      image.onload = () => {
-          setImg(image);
-          if (containerRef.current) {
-              const containerWidth = containerRef.current.offsetWidth;
-              const scale = containerWidth / image.width;
-              setImageSize({ width: containerWidth, height: image.height * scale });
-          }
-      };
       setDefects(initialDefects);
     }
-  }, [isOpen, imageUrl, initialDefects]);
+  }, [isOpen, initialDefects]);
 
-  const handleStageClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
-    const stage = e.target.getStage();
-    if (!stage) return;
-    const pos = stage.getPointerPosition();
-    if (!pos || !imageSize.width || !imageSize.height) return;
+  const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!imageContainerRef.current) return;
+    const rect = imageContainerRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
 
     setDefects([
       ...defects,
       {
-        x: pos.x / imageSize.width,
-        y: pos.y / imageSize.height,
-        radius: 15,
+        x,
+        y,
+        radius: 15, // radius is not used for styling anymore but kept in data structure
       },
     ]);
   };
@@ -139,41 +84,36 @@ export function PhotoEditorClient({ isOpen, onClose, imageUrl, initialDefects, o
   
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl">
-        <DialogHeader>
+      <DialogContent className="max-w-3xl p-0">
+        <DialogHeader className="p-6 pb-0">
           <DialogTitle>{t('photo_editor_title')}</DialogTitle>
         </DialogHeader>
-        <div ref={containerRef} className="relative w-full" style={{ height: imageSize.height > 0 ? `${imageSize.height}px` : 'auto' }}>
-            {isOpen && img && imageSize.width > 0 && (
-                <Stage
-                    ref={stageRef}
-                    width={imageSize.width}
-                    height={imageSize.height}
-                    onClick={handleStageClick}
-                    className='cursor-crosshair'
-                >
-                    <Layer>
-                    <Image
-                        image={img}
-                        width={imageSize.width}
-                        height={imageSize.height}
-                    />
-                    {defects.map((defect, i) => (
-                        <Circle
+        <div className="p-6 pt-2">
+            <div
+                ref={imageContainerRef}
+                className="relative w-full cursor-crosshair overflow-hidden"
+                onClick={handleImageClick}
+                style={{ aspectRatio: '16 / 9' }}
+            >
+                <Image 
+                    src={imageUrl} 
+                    alt="Photo to mark defects on" 
+                    fill
+                    className="object-contain"
+                />
+                {defects.map((defect, i) => (
+                    <div
                         key={i}
-                        x={defect.x * imageSize.width}
-                        y={defect.y * imageSize.height}
-                        radius={defect.radius}
-                        fill="rgba(255,0,0,0.5)"
-                        stroke="red"
-                        strokeWidth={2}
-                        />
-                    ))}
-                    </Layer>
-                </Stage>
-            )}
+                        className="absolute w-8 h-8 rounded-full bg-red-500/50 border-2 border-red-600 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                        style={{
+                            left: `${defect.x * 100}%`,
+                            top: `${defect.y * 100}%`,
+                        }}
+                    />
+                ))}
+            </div>
         </div>
-        <DialogFooter className='sm:justify-between'>
+        <DialogFooter className='sm:justify-between bg-muted p-6'>
             <div>
               <Button type="button" variant="outline" onClick={handleUndo} disabled={defects.length === 0}>
                 {t('photo_editor_undo')}
