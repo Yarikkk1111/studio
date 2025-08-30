@@ -78,6 +78,11 @@ export function VinScanner({ isOpen, onClose, onScan }: VinScannerProps) {
     const context = canvas.getContext('2d');
     if (!context) {
         setIsScanning(false);
+        toast({
+            variant: "destructive",
+            title: "Canvas Error",
+            description: "Could not get canvas context to capture image.",
+        });
         return;
     }
     context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
