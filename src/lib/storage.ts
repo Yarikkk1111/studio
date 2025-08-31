@@ -11,21 +11,38 @@ export const getInspections = (): Inspection[] => {
   if (typeof window === 'undefined') {
     return [];
   }
-  try {
-    const compressedData = window.localStorage.getItem(STORAGE_KEY);
-    if (compressedData) {
+  const compressedData = window.localStorage.getItem(STORAGE_KEY);
+
+  if (compressedData) {
+    try {
       const decompressedData = LZString.decompressFromUTF16(compressedData);
       if (decompressedData) {
-        return JSON.parse(decompressedData) as Inspection[];
+        // This is where the error was happening. We'll wrap it in another try-catch
+        // to handle potential JSON parsing errors specifically.
+        try {
+          return JSON.parse(decompressedData) as Inspection[];
+        } catch (jsonError) {
+          console.error("Failed to parse JSON from localStorage:", jsonError);
+          // If parsing fails, the data is corrupt. Clear it and return an empty array.
+          window.localStorage.removeItem(STORAGE_KEY);
+          return [];
+        }
       }
+    } catch (error) {
+      console.error('Error decompressing or reading from localStorage', error);
+       // If any other error occurs (e.g., decompression), clear storage.
+       window.localStorage.removeItem(STORAGE_KEY);
+      return [];
     }
-    // If no data or decompression fails, initialize with empty array
-    window.localStorage.setItem(STORAGE_KEY, LZString.compressToUTF16(JSON.stringify([])));
-    return [];
-  } catch (error) {
-    console.error('Error reading from localStorage', error);
-    return [];
   }
+
+  // If no data exists, initialize with an empty array.
+  try {
+     window.localStorage.setItem(STORAGE_KEY, LZString.compressToUTF16(JSON.stringify([])));
+  } catch (error) {
+     console.error('Error initializing localStorage', error);
+  }
+  return [];
 };
 
 // Function to get a single inspection by its ID
