@@ -1,16 +1,20 @@
 {
   "theme_color": "#3F51B5",
   "background_color": "#F5F5F5",
+  "display_override": ["standalone"],
   "display": "standalone",
   "scope": "/",
   "start_url": "/",
   "name": "CarPlusAudit",
   "short_name": "CarPlusAudit",
   "description": "Приложение для проверки подержанных автомобилей",
-  "lang": "ru-RU",
-  "dir": "ltr",
-  "orientation": "portrait-primary",
+  "orientation": "any",
+  "lang": "ru",
+  "dir": "auto",
   "id": "/?source=pwa",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
@@ -34,22 +38,7 @@
       "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/screenshot1.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow"
-    },
-    {
-      "src": "/screenshots/screenshot2.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow"
-    }
-  ],
-  "categories": ["cars", "tools", "productivity"]
+  ]
 }
