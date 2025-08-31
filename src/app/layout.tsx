@@ -16,10 +16,7 @@ export const metadata: Metadata = {
   title: 'CarPlusAudit',
   description: 'Приложение для проверки подержанных автомобилей',
   manifest: '/manifest.json',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F5F5F5' },
-    { media: '(prefers-color-scheme: dark)', color: '#191919' },
-  ],
+  themeColor: '#3F51B5',
    icons: {
     apple: "/icons/icon-192x192.png",
   },
@@ -33,8 +30,19 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning className={`${inter.variable}`}>
       <head>
+        <meta name="application-name" content="CarPlusAudit" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="CarPlusAudit" />
+        <meta name="format-detection" content="telephone=no" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="msapplication-config" content="/icons/browserconfig.xml" />
+        <meta name="msapplication-TileColor" content="#3F51B5" />
+        <meta name="msapplication-tap-highlight" content="no" />
         <meta name="theme-color" content="#3F51B5" />
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
         <link rel="manifest" href="/manifest.json" />
+        <link rel="shortcut icon" href="/favicon.ico" />
       </head>
       <body>
         <ThemeProvider
