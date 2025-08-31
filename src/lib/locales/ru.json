@@ -179,6 +179,6 @@
     "vin_scanned_success_desc": "VIN {vin} был успешно распознан.",
     "vin_decoded_success_title": "VIN расшифрован!",
     "vin_decoded_success_desc": "Загружены данные для {make} {model} ({year}).",
-    "photo_upload_size_error_title": "Файл слишком большой",
-    "photo_upload_size_error_desc": "Следующие файлы превышают лимит в {limit}МБ: {files}"
+    "storage_error_title": "Ошибка сохранения",
+    "storage_error_desc": "Недостаточно места в хранилище. Удалите старые отчеты и попробуйте снова."
 }

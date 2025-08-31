@@ -179,6 +179,6 @@
     "vin_scanned_success_desc": "VIN {vin} was successfully detected.",
     "vin_decoded_success_title": "VIN Decoded!",
     "vin_decoded_success_desc": "Loaded vehicle data for {make} {model} ({year}).",
-    "photo_upload_size_error_title": "File Too Large",
-    "photo_upload_size_error_desc": "The following files exceed the {limit}MB limit: {files}"
+    "storage_error_title": "Save Error",
+    "storage_error_desc": "Not enough storage space. Please delete old reports and try again."
 }

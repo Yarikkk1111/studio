@@ -60,8 +60,11 @@ export const saveInspection = (inspection: Inspection): void => {
     window.localStorage.setItem(STORAGE_KEY, compressedData);
   } catch (error) {
     console.error('Error saving to localStorage', error);
-    if (error instanceof Error && error.name === 'QuotaExceededError') {
-        alert('Не удалось сохранить отчет: недостаточно места в хранилище браузера. Попробуйте удалить старые отчеты.');
+    // Handle QuotaExceededError specifically
+    if (error instanceof Error && (error.name === 'QuotaExceededError' || (error as any).code === 22)) {
+        // We defer the alert to the calling function in InspectionForm by throwing the error.
+        // This allows us to use the useToast hook which is not available here.
+        throw new Error('QuotaExceeded');
     }
   }
 };

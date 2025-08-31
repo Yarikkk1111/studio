@@ -179,6 +179,6 @@
     "vin_scanned_success_desc": "FIN {vin} wurde erfolgreich erkannt.",
     "vin_decoded_success_title": "FIN entschlüsselt!",
     "vin_decoded_success_desc": "Fahrzeugdaten für {make} {model} ({year}) geladen.",
-    "photo_upload_size_error_title": "Datei zu groß",
-    "photo_upload_size_error_desc": "Folgende Dateien überschreiten das Limit von {limit}MB: {files}"
+    "storage_error_title": "Speicherfehler",
+    "storage_error_desc": "Nicht genügend Speicherplatz. Bitte löschen Sie alte Berichte und versuchen Sie es erneut."
 }

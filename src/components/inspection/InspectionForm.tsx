@@ -327,11 +327,20 @@ export function InspectionForm() {
 
     } catch (error) {
       console.error(error);
-      toast({
-        variant: "destructive",
-        title: t('report_error_toast_title'),
-        description: t('report_error_toast_desc'),
-      });
+      if (error instanceof Error && error.message === 'QuotaExceeded') {
+        toast({
+            variant: "destructive",
+            title: t('storage_error_title'),
+            description: t('storage_error_desc'),
+            duration: 5000,
+        });
+      } else {
+        toast({
+            variant: "destructive",
+            title: t('report_error_toast_title'),
+            description: t('report_error_toast_desc'),
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
