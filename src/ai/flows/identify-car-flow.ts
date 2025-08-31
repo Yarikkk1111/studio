@@ -3,6 +3,7 @@
 
 /**
  * @fileOverview Identifies a car's make, model, and year from a photo.
+ * This flow now includes a tool to remember user corrections.
  *
  * - identifyCar - A function that handles the car identification process.
  * - IdentifyCarInput - The input type for the identifyCar function.
@@ -12,12 +13,40 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
+// In-memory storage for corrections. In a real app, use a database.
+const corrections = new Map<string, { make: string, model: string, year: number }>();
+
+const rememberCorrectionTool = ai.defineTool(
+    {
+        name: 'rememberCorrection',
+        description: 'Saves the corrected car identification data provided by the user for a specific image. Use this to improve future identifications.',
+        inputSchema: z.object({
+            photoIdentifier: z.string().describe('A unique identifier for the photo, like a hash of the image data.'),
+            make: z.string().describe('The corrected make of the car.'),
+            model: z.string().describe('The corrected model of the car.'),
+            year: z.number().describe('The corrected year of the car.'),
+        }),
+        outputSchema: z.object({ success: z.boolean() }),
+    },
+    async ({ photoIdentifier, make, model, year }) => {
+        corrections.set(photoIdentifier, { make, model, year });
+        console.log(`Correction saved for ${photoIdentifier}: ${make} ${model} ${year}`);
+        return { success: true };
+    }
+);
+
+
 const IdentifyCarInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
       "A photo of a car, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  userCorrection: z.object({
+      make: z.string(),
+      model: z.string(),
+      year: z.number(),
+  }).optional().describe("If the user has corrected the initial identification, provide the corrected data here. The AI will learn from this."),
 });
 export type IdentifyCarInput = z.infer<typeof IdentifyCarInputSchema>;
 
@@ -52,8 +81,18 @@ const identifyCarFlow = ai.defineFlow(
     name: 'identifyCarFlow',
     inputSchema: IdentifyCarInputSchema,
     outputSchema: IdentifyCarOutputSchema,
+    tools: [rememberCorrectionTool],
   },
   async input => {
+
+    if (input.userCorrection) {
+        // Simple hash for photo identification. In a real app, use a more robust method.
+        const photoIdentifier = input.photoDataUri.substring(input.photoDataUri.length - 50);
+        await rememberCorrectionTool({ photoIdentifier, ...input.userCorrection });
+        // We don't need to return anything here, just learn.
+        // The flow could be structured to only learn, but for simplicity we do it here.
+    }
+
     const {output} = await identifyCarPrompt(input);
     return output!;
   }

@@ -18,8 +18,13 @@ const PhotoEditor = dynamic(() => import('./ClientPhotoComponents').then(mod => 
     loading: () => <Button variant="outline" size="sm" className="w-full" disabled>Loading Editor...</Button>
 });
 
+interface PhotoData {
+  file: File;
+  comment: string;
+  defects: DefectMark[];
+}
 
-interface PhotoWithPreview extends File {
+interface PhotoWithPreview extends PhotoData {
   preview: string;
 }
 
@@ -28,72 +33,55 @@ interface PhotoUploaderProps {
   category: 'general' | 'body' | 'interior' | 'tires' | 'engine' | 'brakes' | 'suspension' | 'documents';
 }
 
-const MAX_FILE_SIZE_MB = 2;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
-
 export function PhotoUploader({ form, category }: PhotoUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { t } = useLanguage();
   const { toast } = useToast();
 
-  const formPhotos = form.watch(`photos.${category}`) || [];
-  
   const [photos, setPhotos] = useState<PhotoWithPreview[]>([]);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState<{ index: number; url: string; defects: DefectMark[] } | null>(null);
 
+  // Watch for changes in the form's photo array for this category
+  const formPhotos = form.watch(`photos.${category}`) || [];
+
+  // This effect synchronizes the component's internal state (`photos` with previews)
+  // with the React Hook Form state.
   useEffect(() => {
-    const newPhotosWithPreview = (formPhotos as { file: File }[]).map(p => {
-      if (p.file instanceof File && !('preview' in p.file)) {
-        return Object.assign(p.file, {
-          preview: URL.createObjectURL(p.file)
-        });
+    const newPhotosWithPreview = (formPhotos as PhotoData[]).map(p => {
+      // If file exists and preview hasn't been created, create it
+      if (p.file instanceof File && !(p as PhotoWithPreview).preview) {
+        return { ...p, preview: URL.createObjectURL(p.file) };
       }
-      return p.file as PhotoWithPreview;
-    }).filter(Boolean); 
+      // If preview already exists, just return the object
+      if ((p as PhotoWithPreview).preview) {
+        return p as PhotoWithPreview;
+      }
+      return null;
+    }).filter(Boolean) as PhotoWithPreview[];
 
     setPhotos(newPhotosWithPreview);
 
+    // Cleanup previews when component unmounts or formPhotos change
     return () => {
-      newPhotosWithPreview.forEach(file => {
-        if (file && typeof file.preview === 'string') {
-          URL.revokeObjectURL(file.preview);
+      photos.forEach(file => {
+        // Revoke URLs only if they are not present in the new set of photos
+        const stillExists = newPhotosWithPreview.some(p => p.preview === file.preview);
+        if (!stillExists) {
+            URL.revokeObjectURL(file.preview);
         }
       });
     };
-  }, [formPhotos]);
+    // We depend on `formPhotos` length to detect additions/removals
+  }, [formPhotos.length]);
 
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const filesArray = Array.from(event.target.files);
-      const validFiles: File[] = [];
-      const oversizedFiles: string[] = [];
-
-      filesArray.forEach(file => {
-        if (file.size <= MAX_FILE_SIZE_BYTES) {
-          validFiles.push(file);
-        } else {
-          oversizedFiles.push(file.name);
-        }
-      });
-
-      if (oversizedFiles.length > 0) {
-        toast({
-          variant: 'destructive',
-          title: t('photo_upload_size_error_title'),
-          description: t('photo_upload_size_error_desc', {
-            files: oversizedFiles.join(', '),
-            limit: MAX_FILE_SIZE_MB,
-          }),
-        });
-      }
-      
-      if(validFiles.length > 0) {
-        const currentPhotos = form.getValues(`photos.${category}`) || [];
-        const newPhotosPayload = validFiles.map(file => ({ file, comment: '', defects: [] }));
-        form.setValue(`photos.${category}`, [...currentPhotos, ...newPhotosPayload]);
-      }
+      const currentPhotos = form.getValues(`photos.${category}`) || [];
+      const newPhotosPayload = filesArray.map(file => ({ file, comment: '', defects: [] }));
+      form.setValue(`photos.${category}`, [...currentPhotos, ...newPhotosPayload], { shouldDirty: true, shouldValidate: true });
       
       // Reset file input to allow re-uploading the same file if needed
       if (fileInputRef.current) {
@@ -104,22 +92,22 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
 
   const removePhoto = (index: number) => {
     const currentPhotos = form.getValues(`photos.${category}`) || [];
+    const photoToRemove = photos[index];
+    if (photoToRemove && photoToRemove.preview) {
+        URL.revokeObjectURL(photoToRemove.preview);
+    }
     const updatedPhotos = currentPhotos.filter((_: any, i: number) => i !== index);
-    form.setValue(`photos.${category}`, updatedPhotos);
+    form.setValue(`photos.${category}`, updatedPhotos, { shouldDirty: true, shouldValidate: true });
   };
   
   const handleCommentChange = (index: number, comment: string) => {
-      const currentPhotos = form.getValues(`photos.${category}`) || [];
-      const updatedPhotos = [...currentPhotos];
-      if (updatedPhotos[index]) {
-        updatedPhotos[index].comment = comment;
-        form.setValue(`photos.${category}`, updatedPhotos);
-      }
+      const fieldName = `photos.${category}.${index}.comment`;
+      form.setValue(fieldName, comment, { shouldDirty: true });
   };
 
   const openEditor = (index: number) => {
     const photo = photos[index];
-    const formPhotoData = formPhotos[index];
+    const formPhotoData = form.getValues(`photos.${category}`)[index];
     if (photo && photo.preview) {
         setEditingPhoto({
             index,
@@ -132,12 +120,8 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
 
   const handleSaveDefects = (defects: DefectMark[]) => {
       if (editingPhoto !== null) {
-          const currentPhotos = form.getValues(`photos.${category}`) || [];
-          const updatedPhotos = [...currentPhotos];
-          if (updatedPhotos[editingPhoto.index]) {
-              updatedPhotos[editingPhoto.index].defects = defects;
-              form.setValue(`photos.${category}`, updatedPhotos);
-          }
+          const fieldName = `photos.${category}.${editingPhoto.index}.defects`;
+          form.setValue(fieldName, defects, { shouldDirty: true });
       }
       setIsEditorOpen(false);
       setEditingPhoto(null);
@@ -164,44 +148,47 @@ export function PhotoUploader({ form, category }: PhotoUploaderProps) {
       </div>
       {photos.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {photos.map((photo, index) => (
-            <Card key={photo.name + index} className="relative group overflow-hidden">
-              <CardContent className="p-0">
-                <Image
-                  src={photo.preview}
-                  alt={`preview ${index}`}
-                  width={200}
-                  height={200}
-                  className="w-full h-32 object-cover"
-                />
-                <div className="p-2 space-y-2">
-                    <div className="relative">
-                     <MessageSquare className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                     <Input
-                        type="text"
-                        placeholder={t('photo_comment_placeholder')}
-                        className="pl-8 text-sm"
-                        defaultValue={formPhotos[index]?.comment || ''}
-                        onChange={(e) => handleCommentChange(index, e.target.value)}
-                      />
-                    </div>
-                     <Button variant="outline" size="sm" className="w-full" onClick={() => openEditor(index)}>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        {t('photo_editor_button')} ({formPhotos[index]?.defects?.length || 0})
-                     </Button>
-                </div>
-              </CardContent>
-              <Button
-                variant="destructive"
-                size="icon"
-                className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                onClick={() => removePhoto(index)}
-              >
-                <X className="h-4 w-4" />
-                <span className="sr-only">Remove photo</span>
-              </Button>
-            </Card>
-          ))}
+          {photos.map((photo, index) => {
+            const formPhoto = formPhotos[index]; // get the corresponding photo from the form state
+            return (
+              <Card key={photo.preview} className="relative group overflow-hidden">
+                <CardContent className="p-0">
+                  <Image
+                    src={photo.preview}
+                    alt={`preview ${index}`}
+                    width={200}
+                    height={200}
+                    className="w-full h-32 object-cover"
+                  />
+                  <div className="p-2 space-y-2">
+                      <div className="relative">
+                       <MessageSquare className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                       <Input
+                          type="text"
+                          placeholder={t('photo_comment_placeholder')}
+                          className="pl-8 text-sm"
+                          defaultValue={formPhoto?.comment || ''}
+                          onChange={(e) => handleCommentChange(index, e.target.value)}
+                        />
+                      </div>
+                       <Button variant="outline" size="sm" className="w-full" onClick={() => openEditor(index)}>
+                          <Pencil className="mr-2 h-4 w-4" />
+                          {t('photo_editor_button')} ({formPhoto?.defects?.length || 0})
+                       </Button>
+                  </div>
+                </CardContent>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                  onClick={() => removePhoto(index)}
+                >
+                  <X className="h-4 w-4" />
+                  <span className="sr-only">Remove photo</span>
+                </Button>
+              </Card>
+            )
+          })}
         </div>
       )}
        {isEditorOpen && editingPhoto && (
