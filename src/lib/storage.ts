@@ -13,35 +13,32 @@ export const getInspections = (): Inspection[] => {
   }
   const compressedData = window.localStorage.getItem(STORAGE_KEY);
 
-  if (compressedData) {
-    try {
-      const decompressedData = LZString.decompressFromUTF16(compressedData);
-      if (decompressedData) {
-        // This is where the error was happening. We'll wrap it in another try-catch
-        // to handle potential JSON parsing errors specifically.
-        try {
-          return JSON.parse(decompressedData) as Inspection[];
-        } catch (jsonError) {
-          console.error("Failed to parse JSON from localStorage:", jsonError);
-          // If parsing fails, the data is corrupt. Clear it and return an empty array.
-          window.localStorage.removeItem(STORAGE_KEY);
-          return [];
-        }
-      }
-    } catch (error) {
-      console.error('Error decompressing or reading from localStorage', error);
-       // If any other error occurs (e.g., decompression), clear storage.
-       window.localStorage.removeItem(STORAGE_KEY);
-      return [];
-    }
+  // If no data exists, return an empty array immediately.
+  if (!compressedData) {
+    return [];
   }
 
-  // If no data exists, initialize with an empty array.
   try {
-     window.localStorage.setItem(STORAGE_KEY, LZString.compressToUTF16(JSON.stringify([])));
+    const decompressedData = LZString.decompressFromUTF16(compressedData);
+    // Ensure decompressed data is not null or empty before parsing.
+    if (decompressedData) {
+      try {
+        return JSON.parse(decompressedData) as Inspection[];
+      } catch (jsonError) {
+        console.error("Failed to parse JSON from localStorage:", jsonError);
+        // If parsing fails, the data is corrupt. Clear it and return an empty array.
+        window.localStorage.removeItem(STORAGE_KEY);
+        return [];
+      }
+    }
   } catch (error) {
-     console.error('Error initializing localStorage', error);
+    console.error('Error decompressing or reading from localStorage', error);
+     // If any other error occurs (e.g., decompression), clear storage.
+     window.localStorage.removeItem(STORAGE_KEY);
+    return [];
   }
+
+  // Fallback for any other case, like empty decompressed data.
   return [];
 };
 
