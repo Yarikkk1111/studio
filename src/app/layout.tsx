@@ -12,7 +12,6 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
-
 export const metadata: Metadata = {
   title: 'CarPlusAudit',
   description: 'Приложение для проверки подержанных автомобилей',
@@ -34,6 +33,7 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning className={`${inter.variable}`}>
       <head>
+        <meta name="theme-color" content="#3F51B5" />
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body>
