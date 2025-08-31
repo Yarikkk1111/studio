@@ -13,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'CarPlusAudit',
+  title: 'CarCheck Simplified',
   description: 'Приложение для проверки подержанных автомобилей',
   manifest: '/manifest.json',
   themeColor: '#3F51B5',
@@ -30,10 +30,10 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning className={`${inter.variable}`}>
       <head>
-        <meta name="application-name" content="CarPlusAudit" />
+        <meta name="application-name" content="CarCheck Simplified" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="CarPlusAudit" />
+        <meta name="apple-mobile-web-app-title" content="CarCheck Simplified" />
         <meta name="format-detection" content="telephone=no" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-config" content="/icons/browserconfig.xml" />
