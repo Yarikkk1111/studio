@@ -13,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'CarCheck Simplified',
+  title: 'CarPlusAudit',
   description: 'Приложение для проверки подержанных автомобилей',
   manifest: '/manifest.json',
   themeColor: '#3F51B5',
