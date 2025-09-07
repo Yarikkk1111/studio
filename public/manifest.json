@@ -1,165 +1,91 @@
 {
-  "name": "CarPlusAudit",
-  "short_name": "CarAudit",
-  "description": "The best app for inspecting used cars.",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#3F51B5",
-  "orientation": "portrait-primary",
-  "id": "/?source=pwa",
-  "scope": "/",
-  "lang": "en-US",
-  "dir": "ltr",
-  "iarc_rating_id": "e84b072d-b9cb-4398-a1c7-fe3a37f1684a",
-  "categories": [
-    "productivity",
-    "utilities",
-    "business"
-  ],
-  "icons": [
-    {
-      "src": "/icons/icon-72x72.png",
-      "sizes": "72x72",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-96x96.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-128x128.png",
-      "sizes": "128x128",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-144x144.png",
-      "sizes": "144x144",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-152x152.png",
-      "sizes": "152x152",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-384x384.png",
-      "sizes": "384x384",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-maskable-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/icons/icon-maskable-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/screenshot-desktop.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Desktop View"
-    },
-    {
-      "src": "/screenshots/screenshot-mobile.png",
-      "sizes": "720x1280",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Mobile View"
-    }
-  ],
-  "related_applications": [
-    {
-      "platform": "webapp",
-      "url": "https://studio--carplusaudit.us-central1.hosted.app/manifest.json"
-    }
-  ],
-  "prefer_related_applications": false,
-  "scope_extensions": [
-    { "origin": "*.us-central1.hosted.app" }
-  ],
-  "display_override": [
-    "window-controls-overlay",
-    "tabbed"
-  ],
-  "launch_handler": {
-    "client_mode": "navigate-existing"
-  },
-  "file_handlers": [
-    {
-      "action": "/open-file",
-      "accept": {
-        "text/plain": [".txt", ".md"],
-        "application/pdf": [".pdf"]
-      }
-    }
-  ],
-  "share_target": {
-    "action": "/share-target",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url",
-      "files": [
+    "name": "CarPlusAudit",
+    "short_name": "CarAudit",
+    "description": "Приложение для проверки подержанных автомобилей",
+    "start_url": "/",
+    "id": "/",
+    "display": "standalone",
+    "display_override": [
+        "window-controls-overlay",
+        "tabbed"
+    ],
+    "background_color": "#3F51B5",
+    "theme_color": "#3F51B5",
+    "lang": "ru-RU",
+    "dir": "auto",
+    "orientation": "portrait-primary",
+    "scope": "/",
+    "categories": [
+        "business",
+        "productivity",
+        "utilities"
+    ],
+    "scope_extensions": [
+        { "origin": "*.carplusaudit.app" },
+        { "origin": "*.vercel.app" },
+        { "origin": "*.us-central1.hosted.app" }
+    ],
+    "icons": [
         {
-          "name": "files",
-          "accept": ["image/*"]
+            "src": "/icons/icon-72x72.png",
+            "sizes": "72x72",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-96x96.png",
+            "sizes": "96x96",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-128x128.png",
+            "sizes": "128x128",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-144x144.png",
+            "sizes": "144x144",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-152x152.png",
+            "sizes": "152x152",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-384x384.png",
+            "sizes": "384x384",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "/icons/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
         }
-      ]
-    }
-  },
-  "shortcuts": [
-    {
-      "name": "New Inspection",
-      "short_name": "New",
-      "url": "/new-inspection",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
-    }
-  ],
-  "widgets": [
-    {
-      "name": "Recent Inspections",
-      "description": "View recent car inspections",
-      "tag": "recent-inspections",
-      "template": "inspections-list",
-      "ms_ac_template": "inspections-list",
-      "data": { "url": "/api/widgets/recent-inspections" }
-    }
-  ],
-  "edge_side_panel": {
-    "preferred_width": 480
-  },
-  "note_taking": {
-    "new_note_url": "/new-inspection",
-    "accept_existing_note": true
-  }
+    ],
+    "prefer_related_applications": false
 }
