@@ -1,23 +1,21 @@
 {
-  "name": "CarPlusAudit",
-  "short_name": "CarAudit",
-  "description": "Приложение для проверки подержанных автомобилей и составления отчетов.",
+  "name": "CarPlusAudit: Vehicle Inspection Tool",
+  "short_name": "CarPlusAudit",
+  "description": "Comprehensive application for inspecting used cars, generating detailed reports, and assessing vehicle condition.",
   "start_url": "/",
+  "id": "/",
   "display": "standalone",
   "background_color": "#F5F5F5",
   "theme_color": "#3F51B5",
-  "orientation": "portrait-primary",
-  "lang": "ru",
+  "lang": "ru-RU",
   "dir": "ltr",
   "scope": "/",
-  "id": "/?source=pwa",
+  "iarc_rating_id": "e84b072d-8686-4482-a8b8-03f698373ba7",
   "categories": [
-    "utilities",
     "productivity",
+    "utilities",
     "business"
   ],
-  "iarc_rating_id": "",
-  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
@@ -47,24 +45,22 @@
   "screenshots": [
     {
       "src": "/screenshots/screenshot1.png",
-      "sizes": "1080x1920",
+      "sizes": "1280x720",
       "type": "image/png",
-      "form_factor": "narrow",
-      "label": "History Page"
+      "label": "Main screen showing inspection history"
     },
     {
       "src": "/screenshots/screenshot2.png",
-      "sizes": "1080x1920",
+      "sizes": "1280x720",
       "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Inspection Report"
+      "label": "Inspection report details"
     }
   ],
   "shortcuts": [
     {
-      "name": "Новый отчет",
-      "short_name": "Новый",
-      "description": "Начать новый осмотр автомобиля",
+      "name": "New Inspection",
+      "short_name": "New",
+      "description": "Start a new vehicle inspection",
       "url": "/new-inspection",
       "icons": [
         {
