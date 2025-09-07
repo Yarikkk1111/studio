@@ -40,9 +40,7 @@ export default function RootLayout({
         <meta name="msapplication-config" content="/icons/browserconfig.xml" />
         <meta name="msapplication-TileColor" content="#3F51B5" />
         <meta name="msapplication-tap-highlight" content="no" />
-        <meta name="theme-color" content="#3F51B5" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
-        <link rel="manifest" href="/manifest.json" />
         <link rel="shortcut icon" href="/favicon.ico" />
       </head>
       <body>
@@ -62,19 +60,6 @@ export default function RootLayout({
             <Toaster />
           </LanguageProvider>
         </ThemeProvider>
-         <Script id="service-worker-registration">
-          {`
-            if ('serviceWorker' in navigator) {
-              window.addEventListener('load', function() {
-                navigator.serviceWorker.register('/sw.js').then(function(registration) {
-                  console.log('Service Worker registration successful with scope: ', registration.scope);
-                }, function(err) {
-                  console.log('Service Worker registration failed: ', err);
-                });
-              });
-            }
-          `}
-        </Script>
       </body>
     </html>
   );
