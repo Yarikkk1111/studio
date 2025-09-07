@@ -1,154 +1,165 @@
 
 {
+  "theme_color": "#3F51B5",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
   "name": "CarPlusAudit",
   "short_name": "CarAudit",
   "description": "Приложение для проверки подержанных автомобилей",
-  "start_url": "/",
-  "id": "/",
-  "scope": "/",
-  "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "tabbed"
-  ],
-  "background_color": "#F5F5F5",
-  "theme_color": "#3F51B5",
-  "lang": "ru",
   "dir": "ltr",
-  "orientation": "any",
-  "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7",
-  "prefer_related_applications": false,
+  "lang": "ru-RU",
+  "orientation": "portrait-primary",
+  "id": "/?source=pwa",
+  "iarc_rating_id": "e84b072d-8686-4c38-8fa4-34cbf5a8ba36",
   "related_applications": [
     {
       "platform": "webapp",
       "url": "https://studio--carplusaudit.us-central1.hosted.app/manifest.json"
     }
   ],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icons/icon-72x72.png",
+      "src": "/icons/icon-72x72.png",
       "sizes": "72x72",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-96x96.png",
+      "src": "/icons/icon-96x96.png",
       "sizes": "96x96",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-128x128.png",
+      "src": "/icons/icon-128x128.png",
       "sizes": "128x128",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-144x144.png",
+      "src": "/icons/icon-144x144.png",
       "sizes": "144x144",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-152x152.png",
+      "src": "/icons/icon-152x152.png",
       "sizes": "152x152",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-192x192.png",
+      "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-384x384.png",
+      "src": "/icons/icon-384x384.png",
       "sizes": "384x384",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512x512.png",
+      "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/maskable-icon-192x192.png",
+      "src": "/icons/icon-maskable-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/maskable-icon-512x512.png",
+      "src": "/icons/icon-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
   "screenshots": [
     {
-      "src": "screenshots/narrow-screenshot.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Главный экран"
-    },
-    {
-      "src": "screenshots/wide-screenshot.png",
-      "sizes": "1920x1080",
+      "src": "/screenshots/screenshot-desktop.png",
+      "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Главный экран на широком экране"
-    }
-  ],
-  "shortcuts": [
+      "label": "Desktop Screenshot"
+    },
     {
-      "name": "Новый осмотр",
-      "short_name": "Новый",
-      "description": "Начать новый осмотр автомобиля",
-      "url": "/new-inspection",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+      "src": "/screenshots/screenshot-mobile.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile Screenshot"
     }
   ],
-  "categories": ["business", "productivity", "utilities"],
+  "display_override": [
+    "window-controls-overlay",
+    "tabbed"
+  ],
   "launch_handler": {
-    "client_mode": "navigate-existing"
+    "client_mode": "focus-existing"
   },
+  "scope_extensions": [
+    { "origin": "https://studio--carplusaudit.us-central1.hosted.app" }
+  ],
   "file_handlers": [
     {
-      "action": "/shared-report",
+      "action": "/new-inspection",
       "accept": {
-        "application/json": [".carreport"]
+        "text/plain": [".txt", ".md"],
+        "image/jpeg": [".jpg", ".jpeg"]
       }
     }
   ],
   "share_target": {
     "action": "/shared-report",
-    "method": "POST",
-    "enctype": "multipart/form-data",
+    "method": "GET",
     "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url",
-      "files": [
-        {
-          "name": "report",
-          "accept": ["application/json"]
-        }
-      ]
+      "title": "name",
+      "text": "description",
+      "url": "link"
     }
   },
+  "shortcuts": [
+    {
+      "name": "New Inspection",
+      "short_name": "New",
+      "description": "Start a new car inspection",
+      "url": "/new-inspection",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ],
   "widgets": [
     {
-      "name": "Последние осмотры",
-      "description": "Посмотреть последние осмотры",
+      "name": "Recent Inspections",
+      "description": "View recent car inspection reports",
       "tag": "history",
       "template": "history-widget",
-      "ms_ac_template": "history-widget.json"
+      "ms_ac_template": "history-widget"
     }
   ],
   "edge_side_panel": {
-    "preferred_width": 400
-  }
+    "preferred_width": 480
+  },
+  "note_taking": {
+    "new_note_url": "/new-inspection",
+    "needs_multipart": true
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+carinspect",
+      "url": "/inspection?vin=%s"
+    }
+  ]
 }

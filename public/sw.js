@@ -1,33 +1,33 @@
 
+'use strict';
+
 const CACHE_NAME = 'carplusaudit-cache-v1';
 const CACHE_URLS = [
   '/',
-  '/manifest.json',
+  '/new-inspection',
+  '/settings',
   '/favicon.ico',
-  // Add other critical assets here, they will be auto-populated by the build process
-  // e.g., /_next/static/css/....css, /_next/static/chunks/....js
+  '/manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
-  console.log('Service Worker: Installing...');
+  console.log('[Service Worker] Install');
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('Service Worker: Caching app shell');
+      console.log('[Service Worker] Caching app shell');
       return cache.addAll(CACHE_URLS);
-    }).catch(error => {
-      console.error('Service Worker: Caching failed', error);
     })
   );
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('Service Worker: Activating...');
+  console.log('[Service Worker] Activate');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheName !== CACHE_NAME) {
-            console.log('Service Worker: Clearing old cache:', cacheName);
+            console.log('[Service Worker] Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
@@ -38,67 +38,61 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // We only want to cache GET requests
   if (event.request.method !== 'GET') {
     return;
   }
 
+  // For navigation requests, use a network-first strategy
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() => {
+        return caches.match('/');
+      })
+    );
+    return;
+  }
+  
+  // For all other requests, use a cache-first strategy
   event.respondWith(
     caches.match(event.request).then((response) => {
-      if (response) {
-        // Return the cached response if it exists
-        return response;
-      }
-
-      // If not in cache, fetch from the network
-      return fetch(event.request).then((networkResponse) => {
-        // Clone the response because it's a stream and can only be consumed once
-        const responseToCache = networkResponse.clone();
-        
-        caches.open(CACHE_NAME).then((cache) => {
-            // Don't cache opaque responses (e.g. from a CDN without CORS)
-            if(responseToCache.type !== 'opaque') {
-                cache.put(event.request, responseToCache);
-            }
+      return response || fetch(event.request).then((fetchResponse) => {
+        // Cache the new resource
+        return caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, fetchResponse.clone());
+          return fetchResponse;
         });
-
-        return networkResponse;
-      }).catch(error => {
-        console.error('Service Worker: Fetch failed', error);
-        // You could return a custom offline page here if needed
       });
+    }).catch(() => {
+      // If both cache and network fail, we can provide a fallback.
+      // For this app, we'll just let the browser handle the error.
     })
   );
 });
 
-// Listener for Background Sync
+
+// Placeholder for background sync
 self.addEventListener('sync', (event) => {
   if (event.tag === 'sync-new-reports') {
-    console.log('Service Worker: Background sync triggered for new reports.');
-    // Here you would add logic to sync data with a server
-    // event.waitUntil(syncNewReports());
+    console.log('[Service Worker] Firing sync event for new reports');
+    event.waitUntil(
+      // Implement data synchronization here
+      Promise.resolve()
+    );
   }
 });
 
-// Listener for Periodic Background Sync
-self.addEventListener('periodicsync', (event) => {
-    if (event.tag === 'update-app-content') {
-        console.log('Service Worker: Periodic sync triggered to update content.');
-        // Here you would add logic to pre-fetch new content
-        // event.waitUntil(updateContent());
-    }
-});
-
-
-// Listener for Push Notifications
+// Placeholder for push notifications
 self.addEventListener('push', (event) => {
-    const data = event.data ? event.data.json() : {};
-    const title = data.title || 'CarPlusAudit';
-    const options = {
-        body: data.body || 'Новое уведомление',
-        icon: '/icons/icon-192x192.png',
-        badge: '/icons/icon-96x96.png'
-    };
-    event.waitUntil(self.registration.showNotification(title, options));
+  console.log('[Service Worker] Push Received.');
+  const pushData = event.data ? event.data.text() : 'No payload';
+
+  const title = 'CarPlusAudit';
+  const options = {
+    body: pushData,
+    icon: '/icons/icon-192x192.png',
+    badge: '/icons/icon-96x96.png'
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
