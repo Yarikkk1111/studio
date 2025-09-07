@@ -1,3 +1,4 @@
+
 {
   "name": "CarPlusAudit",
   "short_name": "CarAudit",
@@ -7,10 +8,9 @@
   "scope": "/",
   "display": "standalone",
   "display_override": [
+    "tabbed",
     "window-controls-overlay",
-    "standalone",
-    "minimal-ui",
-    "tabbed"
+    "standalone"
   ],
   "background_color": "#ffffff",
   "theme_color": "#3F51B5",
@@ -18,34 +18,78 @@
   "dir": "ltr",
   "orientation": "portrait-primary",
   "categories": [
+    "business",
     "productivity",
-    "utilities",
-    "business"
+    "utilities"
   ],
   "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7",
   "prefer_related_applications": false,
   "related_applications": [
     {
       "platform": "play",
-      "url": "https://play.google.com/store/apps/details?id=com.example.app",
-      "id": "com.example.app"
+      "url": "https://play.google.com/store/apps/details?id=com.example.app1",
+      "id": "com.example.app1"
     },
     {
       "platform": "itunes",
-      "url": "https://itunes.apple.com/app/example-app/id123456789"
+      "url": "https://itunes.apple.com/app/example-app1/id123456789"
     }
   ],
   "icons": [
-    { "src": "/icons/icon-72x72.png", "sizes": "72x72", "type": "image/png" },
-    { "src": "/icons/icon-96x96.png", "sizes": "96x96", "type": "image/png" },
-    { "src": "/icons/icon-128x128.png", "sizes": "128x128", "type": "image/png" },
-    { "src": "/icons/icon-144x144.png", "sizes": "144x144", "type": "image/png" },
-    { "src": "/icons/icon-152x152.png", "sizes": "152x152", "type": "image/png" },
-    { "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-192x192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icons/icon-384x384.png", "sizes": "384x384", "type": "image/png" },
-    { "src": "/icons/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512x512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-128x128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-152x152.png",
+      "sizes": "152x152",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192x192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "screenshots": [
     {
@@ -68,8 +112,13 @@
       "name": "Новый отчет",
       "short_name": "Новый отчет",
       "description": "Начать новый осмотр автомобиля",
-      "url": "/new-inspection",
-      "icons": [{ "src": "/icons/shortcut-new.png", "sizes": "96x96" }]
+      "url": "/new-inspection?source=pwa",
+      "icons": [
+        {
+          "src": "/icons/shortcut-new.png",
+          "sizes": "96x96"
+        }
+      ]
     }
   ],
   "share_target": {
@@ -82,13 +131,18 @@
     }
   },
   "launch_handler": {
-    "client_mode": ["focus-existing", "auto"]
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
   },
   "file_handlers": [
     {
       "action": "/handle-file",
       "accept": {
-        "text/plain": [".txt"]
+        "text/plain": [
+          ".txt"
+        ]
       }
     }
   ],
@@ -98,24 +152,25 @@
       "description": "Просмотр последних отчетов об осмотре",
       "tag": "recent-reports",
       "template": "ms-adaptive-card",
-      "data": "/api/widget-data.json"
+      "data": "/api/widget-data"
     }
   ],
   "edge_side_panel": {
     "preferred_width": 480
   },
+  "scope_extensions": [
+    {
+      "origin": "*.example.com"
+    }
+  ],
   "note_taking": {
-    "new_note_url": "/new-inspection"
+    "new_note_url": "/new-inspection",
+    "needs_editing_permission": false
   },
   "protocol_handlers": [
     {
       "protocol": "web+carplusaudit",
-      "url": "/protocol-handler?data=%s"
+      "url": "/protocol-handler?action=%s"
     }
-  ],
-  "scope_extensions": [
-    { "origin": "*.carplusaudit.app" },
-    { "origin": "*.firebaseapp.com" },
-    { "origin": "*.us-central1.hosted.app" }
   ]
 }
