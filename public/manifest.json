@@ -5,12 +5,14 @@
   "id": "/?source=pwa",
   "start_url": "/",
   "scope": "/",
+  "lang": "ru-RU",
+  "dir": "ltr",
   "display": "standalone",
   "background_color": "#F5F5F5",
   "theme_color": "#3F51B5",
-  "orientation": "portrait-primary",
-  "dir": "ltr",
-  "lang": "ru-RU",
+  "categories": ["productivity", "utilities"],
+  "iarc_rating_id": "e5c8796b-58d3-469a-8a58-29d33261d638",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/icons/icon-72x72.png",
@@ -61,13 +63,13 @@
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-maskable-192x192.png",
+      "src": "/icons/maskable-icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icons/icon-maskable-512x512.png",
+      "src": "/icons/maskable-icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -76,22 +78,24 @@
   "screenshots": [
     {
       "src": "/screenshots/screenshot1.png",
-      "type": "image/png",
       "sizes": "1080x1920",
-      "form_factor": "narrow"
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Главный экран с историей осмотров"
     },
     {
       "src": "/screenshots/screenshot2.png",
-      "type": "image/png",
       "sizes": "1080x1920",
-      "form_factor": "narrow"
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Форма создания нового отчета"
+    },
+    {
+      "src": "/screenshots/screenshot3.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Детальный отчет об осмотре"
     }
-  ],
-  "categories": [
-    "utilities",
-    "productivity"
-  ],
-  "iarc_rating_id": "e5c8f7a6-77c3-4903-88a4-04660a5e8553",
-  "related_applications": [],
-  "prefer_related_applications": false
+  ]
 }
