@@ -1,79 +1,77 @@
 {
   "name": "CarPlusAudit",
   "short_name": "CarAudit",
-  "description": "Приложение для проверки подержанных автомобилей",
-  "lang": "ru-RU",
+  "description": "Приложение для проверки подержанных автомобилей и составления отчетов.",
   "start_url": "/",
-  "id": "/",
   "display": "standalone",
-  "theme_color": "#3F51B5",
   "background_color": "#F5F5F5",
-  "scope": "/",
-  "dir": "auto",
+  "theme_color": "#3F51B5",
   "orientation": "portrait-primary",
-  "categories": ["utilities", "lifestyle", "cars"],
-  "iarc_rating_id": "e5c84b3e-32f2-4c28-96c2-47622f073289",
+  "lang": "ru",
+  "dir": "ltr",
+  "scope": "/",
+  "id": "/?source=pwa",
+  "categories": [
+    "utilities",
+    "productivity",
+    "business"
+  ],
+  "iarc_rating_id": "",
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icons/icon-72x72.png",
-      "sizes": "72x72",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-96x96.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-128x128.png",
-      "sizes": "128x128",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-144x144.png",
-      "sizes": "144x144",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-152x152.png",
-      "sizes": "152x152",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-192x192.png",
+      "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-384x384.png",
-      "sizes": "384x384",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512x512.png",
+      "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-192x192.png",
+      "src": "/icons/icon-maskable-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/icon-512x512.png",
+      "src": "/icons/icon-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/screenshot1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "History Page"
+    },
+    {
+      "src": "/screenshots/screenshot2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Inspection Report"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Новый отчет",
+      "short_name": "Новый",
+      "description": "Начать новый осмотр автомобиля",
+      "url": "/new-inspection",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
