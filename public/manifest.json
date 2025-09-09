@@ -2,10 +2,13 @@
   "name": "CarPlusAudit",
   "short_name": "CarAudit",
   "description": "Приложение для проверки подержанных автомобилей",
-  "start_url": "/",
+  "id": "/?source=pwa",
+  "start_url": ".",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#3F51B5",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/icons/icon-72x72.png",
@@ -47,6 +50,22 @@
       "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/narrow-1.png",
+      "sizes": "540x720",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "New Inspection Form"
+    },
+    {
+      "src": "/screenshots/wide-1.png",
+      "sizes": "1080x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Inspection Report"
     }
   ]
 }
