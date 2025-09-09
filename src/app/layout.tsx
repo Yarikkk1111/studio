@@ -7,7 +7,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { Header } from '@/components/layout/Header';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LanguageProvider } from '@/hooks/use-language';
-import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 
 const inter = Inter({
   subsets: ['latin', 'cyrillic'],
@@ -60,7 +59,6 @@ export default function RootLayout({
             </main>
             </div>
             <Toaster />
-            <ServiceWorkerRegistration />
           </LanguageProvider>
         </ThemeProvider>
       </body>
